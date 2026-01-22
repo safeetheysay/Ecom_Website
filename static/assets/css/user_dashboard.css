@@ -132,3 +132,63 @@ body {
     font-weight: 700;
     margin-top: 10px;
 }
+/* NAV LINKS RESET */
+.top-nav .nav-links {
+    list-style: none;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+/* NAV BUTTON STYLE */
+.top-nav .nav-links a {
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #e5e7eb;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.12);
+    transition: all 0.25s ease;
+}
+
+/* HOVER EFFECT */
+.top-nav .nav-links a:hover {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(37,99,235,0.45);
+    transform: translateY(-2px);
+}
+
+/* ACTIVE PAGE (OPTIONAL) */
+.top-nav .nav-links a.active {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #ffffff;
+}
+/* CENTER ICONS WHEN COLLAPSED */
+.sidebar.collapsed .sidebar-links a {
+    display: flex;
+    justify-content: center;
+}
+
+/* HIDE TEXT */
+.sidebar.collapsed .sidebar-links .text {
+    display: none;
+}
+
+/* HIDE SIDEBAR TITLE */
+.sidebar.collapsed .sidebar-header h3 {
+    display: none;
+}
+
+/* SHIFT MAIN CONTENT */
+.dashboard-content {
+    transition: margin-left 0.3s ease;
+    margin-left: 260px;
+}
+
+.sidebar.collapsed ~ .dashboard-content {
+    margin-left: 80px;
+}

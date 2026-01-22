@@ -84,6 +84,13 @@ def user_login():
 def admin_dashboard(): 
     return render_template('admin_dashboard.html')
 
+@app.route('/user_dashboard')
+def user_dashboard(): 
+
+    username = session.get('username')
+    return render_template('user_dashboard.html', username=username)
+
+
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
