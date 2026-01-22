@@ -1,3 +1,184 @@
-<h1 class="text-center">Hey this is a site under Construction!</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Products - Shop Now</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}"
+</head>
 
-see yall soon in sha Allah.
+<body>
+   {% include "includes/general_navbar.html" %}
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Premium <span class="hero-highlight">Wireless</span> Headphones</h1>
+                <p>Experience crystal-clear sound quality with our latest noise-canceling technology. Perfect for music lovers and professionals.</p>
+                <div class="price">$199.99 <span>$299.99</span></div>
+                <div class="hero-buttons">
+                    <button class="buy-btn">Buy Now</button>
+                    <button class="learn-btn">Learn More</button>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="product-showcase">
+                    <span class="badge">-33% OFF</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="features-header">
+            <h2>Why Choose Our Products?</h2>
+            <p>Premium quality meets unbeatable value</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎵</div>
+                <h3>Premium Sound</h3>
+                <p>Crystal-clear audio with deep bass and balanced highs for the perfect listening experience.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔋</div>
+                <h3>Long Battery Life</h3>
+                <p>Up to 30 hours of playtime on a single charge. Never worry about running out of power.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎧</div>
+                <h3>Comfortable Design</h3>
+                <p>Ergonomically designed for all-day comfort with premium memory foam cushions.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Easy Connectivity</h3>
+                <p>Seamless Bluetooth 5.0 connection with multi-device pairing support.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Gallery -->
+    <section class="gallery" id="products">
+        <h2>Explore Our Collection</h2>
+        <div class="gallery-grid">
+            <div class="product-card">
+                <div class="product-image">🎧</div>
+                <div class="product-info">
+                    <h3>Wireless Pro Headphones</h3>
+                    <p>Premium noise-canceling technology</p>
+                    <div class="product-price">
+                        <span>$199.99</span>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">🎵</div>
+                <div class="product-info">
+                    <h3>Sport Earbuds</h3>
+                    <p>Waterproof and sweatproof design</p>
+                    <div class="product-price">
+                        <span>$129.99</span>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">🔊</div>
+                <div class="product-info">
+                    <h3>Portable Speaker</h3>
+                    <p>360° surround sound experience</p>
+                    <div class="product-price">
+                        <span>$89.99</span>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">🎤</div>
+                <div class="product-info">
+                    <h3>Gaming Headset</h3>
+                    <p>7.1 surround sound with mic</p>
+                    <div class="product-price">
+                        <span>$159.99</span>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="reviews" id="reviews">
+        <h2>What Our Customers Say</h2>
+        <div class="reviews-grid">
+            <div class="review-card">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p class="review-text">"Best headphones I've ever owned! The sound quality is incredible and they're so comfortable for long listening sessions."</p>
+                <p class="reviewer">- Sarah Johnson</p>
+            </div>
+            <div class="review-card">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p class="review-text">"Amazing battery life and the noise cancellation works perfectly. Worth every penny!"</p>
+                <p class="reviewer">- Mike Chen</p>
+            </div>
+            <div class="review-card">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p class="review-text">"Fast shipping, great quality, and excellent customer service. Highly recommend!"</p>
+                <p class="reviewer">- Emily Davis</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <h2>Ready to Upgrade Your Audio?</h2>
+        <p>Limited time offer - Get 33% off on all premium products!</p>
+        <button class="cta-btn">Shop Now</button>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Shop</h3>
+                <a href="#">All Products</a>
+                <a href="#">New Arrivals</a>
+                <a href="#">Best Sellers</a>
+                <a href="#">Sale</a>
+            </div>
+            <div class="footer-section">
+                <h3>Support</h3>
+                <a href="#">Contact Us</a>
+                <a href="#">FAQ</a>
+                <a href="#">Shipping Info</a>
+                <a href="#">Returns</a>
+            </div>
+            <div class="footer-section">
+                <h3>Company</h3>
+                <a href="#">About Us</a>
+                <a href="#">Careers</a>
+                <a href="#">Press</a>
+                <a href="#">Blog</a>
+            </div>
+            <div class="footer-section">
+                <h3>Follow Us</h3>
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+                <a href="#">Twitter</a>
+                <a href="#">YouTube</a>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2026 SHOPIFY. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+
+   
+</body>
+</html>

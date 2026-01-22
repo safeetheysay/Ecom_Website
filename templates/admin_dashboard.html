@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Online Biz</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/admin_dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            </div>  
+        {% endif %}
+    {% endwith %}
+</head>
+<body>
+
+    <!-- Toggle button -->
+    <div id="sidebar-toggle">&#9776;</div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">Online Biz</div>
+        <ul class="sidebar-links">
+            <li><a href="{{ url_for('admin_dashboard') }}" class="active">
+                <span class="icon">🏠</span><span class="text">Dashboard</span>
+            </a></li>
+            <li><a href="#">
+                <span class="icon">👤</span><span class="text">Users</span>
+            </a></li>
+            <li><a href="#">
+                <span class="icon">📦</span><span class="text">Products</span>
+            </a></li>
+            <li><a href="#">
+                <span class="icon">🛒</span><span class="text">Orders</span>
+            </a></li>
+            <li><a href="#">
+                <span class="icon">📊</span><span class="text">Analytics</span>
+            </a></li>
+            <li><a href="{{ url_for('admin_logout') }}">
+                <span class="icon">🚪</span><span class="text">Logout</span>
+            </a></li>
+        </ul>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+        <header class="dashboard-header">
+            <h1>Welcome, Admin!</h1>
+            <p>Here’s a snapshot of your online business</p>
+        </header>
+
+        <!-- Stats Cards -->
+        <section class="stats-cards">
+            <div class="card">
+                <h3>Total Users</h3>
+                <p>1,245</p>
+            </div>
+            <div class="card">
+                <h3>Total Orders</h3>
+                <p>583</p>
+            </div>
+            <div class="card">
+                <h3>Revenue</h3>
+                <p>$12,450</p>
+            </div>
+            <div class="card">
+                <h3>Products</h3>
+                <p>320</p>
+            </div>
+        </section>
+
+        <!-- Analytics / Graph Placeholder -->
+        <section class="analytics-section">
+            <h2>Sales Analytics</h2>
+            <div class="analytics-graph">
+                <p style="text-align:center; color:#888;">[Graph placeholder]</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+</body>
+</html>

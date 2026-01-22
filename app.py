@@ -1,14 +1,138 @@
-from flask import  Flask, render_template, redirect, url_for, flash, request
+from flask import  Flask, render_template, redirect, url_for, flash, request, session
 from datetime import datetime
 import os
+import mysql.connector
 
 
 app = Flask(__name__)
 app.secret_key = 'secret123'
 
+def get_db_connection():
+    conn = mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="",
+        database="online_business_website"
+    )
+    return conn
+
 @app.route('/')
 def index():
     return render_template('index.html')
+
+@app.route('/admin_login', methods=['GET', 'POST'])
+def admin_login():
+    if request.method == 'POST':
+        
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+
+        identifier = request.form.get('identifier')
+        password = request.form.get('password')
+
+        if not identifier or not password:
+            flash("❌Please enter both username/email and password!")
+            return redirect(url_for('admin_login'))
+
+        cursor.execute("SELECT * FROM admin WHERE username=%s OR email=%s",(identifier, identifier))
+        user = cursor.fetchone()
+
+        cursor.close()
+        conn.close()
+
+        if user and user.get('password') == password:
+            flash("✅ Logged in Successfully!")
+            return redirect(url_for('admin_dashboard'))  
+        else:
+            flash("❌ Invalid Login Information! Try Again.")
+            return redirect(url_for('admin_login'))
+
+    # GET request
+    return render_template('admin_login.html')
+
+    
+@app.route('/user_login', methods=['GET', 'POST'])
+def user_login():
+    if request.method == 'POST':
+        
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+
+        identifier = request.form.get('identifier')
+        password = request.form.get('password')
+
+        if not identifier or not password:
+            flash("❌Please enter both username/email and password!")
+            return redirect(url_for('user_login'))
+
+        cursor.execute("SELECT * FROM users WHERE username=%s OR email=%s",(identifier, identifier))
+        user = cursor.fetchone()
+
+        cursor.close()
+        conn.close()
+
+        if user and user.get('password') == password:
+            flash("✅ Logged in Successfully!")
+            return redirect(url_for('user_dashboard'))  
+        else:
+            flash("❌ Invalid Login Information! Try Again.")
+            return redirect(url_for('user_login'))
+
+    return render_template('user_login.html')
+
+@app.route('/admin_dashboard')
+def admin_dashboard(): 
+    return render_template('admin_dashboard.html')
+
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if request.method == 'POST':
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        username = request.form['username']
+        email = request.form['email'] 
+        password = request.form['password']
+        address = request.form['address']
+        phone = request.form['phone']
+
+        if not username or not email or not password:
+            flash("Please fill all the required Fields!")
+            return redirect(url_for('register'))
+
+        cursor.execute("SELECT * FROM users WHERE username=%s",(username,))
+        if cursor.fetchone():
+            flash("❌ Username Already Exists!")
+            cursor.close()
+            conn.close()
+            return redirect(url_for('register'))
+
+        cursor.execute("SELECT * FROM users WHERE email=%s",(email,))
+        if cursor.fetchone():
+            flash("❌ Email Already Exists!")
+            cursor.close()
+            conn.close()
+            return redirect(url_for('register'))
+
+        cursor.execute("""INSERT INTO users (username,email,password,address,phone) VALUES (%s,%s,%s,%s,%s)""",(username,email,password,address,phone))
+        conn.commit()
+        cursor.close()
+        conn.close()
+
+    return render_template('register.html')
+
+@app.route('/cart', methods=['GET', 'POST'])
+def cart():
+    pass
+
+
+
+@app.route('/admin_logout', methods=['GET', 'POST'])
+def admin_logout():
+    
+        flash('✅ Logged Out Succesfully!')
+        return redirect(url_for('admin_login'))
+        session.clear()
 
 if __name__ == '__main__':
     app.run(debug=True)
