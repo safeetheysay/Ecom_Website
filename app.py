@@ -141,5 +141,12 @@ def admin_logout():
         return redirect(url_for('admin_login'))
         session.clear()
 
+@app.route('/user_logout', methods=['GET', 'POST'])
+def user_logout():
+    
+        flash('✅ Logged Out Succesfully!')
+        return redirect(url_for('user_login'))
+        session.clear()
+
 if __name__ == '__main__':
     app.run(debug=True)
