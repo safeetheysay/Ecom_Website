@@ -35,55 +35,8 @@
     <!-- DASHBOARD WRAPPER -->
     <div class="dashboard-wrapper">
 
-        <!-- SIDEBAR -->
-       <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-        <button id="toggleBtn">☰</button>
-        <h3>User Panel</h3>
-    </div>
-
-    <ul class="sidebar-links">
-
-        <li>
-            <a href="{{ url_for('user_dashboard') }}" class="sidebar-link">
-                <i class="fa-solid fa-house icon"></i>
-                <span class="text">Dashboard</span>
-            </a>
-        </li>
-
-        
-        <li>
-            <a href="{{ url_for('index') }}" class="sidebar-link">
-                <i class="fa-solid fa-box icon"></i>
-                <span class="text">My Orders</span>
-            </a>
-        </li>
-
-        <li>
-            <a href="{{ url_for('cart') }}" class="sidebar-link">
-                <i class="fa-solid fa-cart-shopping icon"></i>
-                <span class="text">My Cart</span>
-            </a>
-        </li>
-
-        <li>
-            <a href="{{ url_for('index') }}" class="sidebar-link">
-                <i class="fa-solid fa-user icon"></i>
-                <span class="text">Profile</span>
-            </a>
-        </li>
-        
-
-        <li>
-            <a href="{{ url_for('user_logout') }}" class="sidebar-link">
-                <i class="fa-solid fa-right-from-bracket icon"></i>
-                <span class="text">Logout</span>
-            </a>
-        </li>
-
-    </ul>
-</aside>
-
+       <!-- SIDEBAR (REUSED) -->
+    {% include 'includes/user_sidebar.html' %}
 
 
         <!-- MAIN CONTENT -->

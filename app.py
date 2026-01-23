@@ -130,9 +130,69 @@ def register():
 
 @app.route('/cart', methods=['GET', 'POST'])
 def cart():
-    pass
+    cart = session.get('cart', {})
+    total = sum(item['price'] * item['quantity'] for item in cart.values())
+    return render_template('cart.html', cart=cart, total=total)
 
+@app.route('/add_to_cart', methods=['GET', 'POST'])
+def add_to_cart(product_id):
+    if 'cart' not in session:
+        session['cart'] = {}
+    cart = session['cart']
 
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+    SELECT id, product_name, price, product_img_name 
+    FROM products 
+    WHERE id=%s
+    """, (product_id,))
+
+    product = cursor.fetchone()
+    cursor.close()
+    conn.close()
+
+    if not product:
+        flash("❌ Product Not Found!")
+        return redirect(url_for(user_dashboard))
+
+    pid = str(product['id'])
+
+    if pid in cart:
+        cart[pid]['quantity'] += 1
+    else:
+        cart[pid] = {
+            'name': product['product_name'],
+            'price': float(product['price']),
+            'image': product['prduct_img_name'],
+            'quantity': 1
+        }
+
+    session['cart'] = cart
+    flash("✅ Item Added to Cart!")
+    return redirect(url_for(user_dashboard))
+
+@app.route('/View_Products', methods=['GET', 'POST'])
+def view_products():
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+    SELECT * FROM products """)
+    products = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    cart = session.get('cart', {})
+    cart_count = sum(item['quantity'] for item in cart.values())
+
+    return render_template(
+        'products.html',
+        products=products,
+        cart_count=cart_count
+    )
 
 @app.route('/admin_logout', methods=['GET', 'POST'])
 def admin_logout():
