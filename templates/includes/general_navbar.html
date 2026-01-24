@@ -21,7 +21,9 @@ nav {
         inset 0 0 0 1px rgba(255,255,255,0.05);
     z-index: 1000;
 }
-
+nav .logo, nav .nav-links a {
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
 /* Logo */
 .logo {
     font-size: 1.7rem;
@@ -137,7 +139,7 @@ nav {
     transform: translateY(-2px);
 }
 
-/* Dropdown Menus */
+/* Dropdown Menus - WITH 2 SECOND CLOSING DELAY - FIXED */
 .login-dropdown, .user-dropdown {
     position: relative;
     display: inline-block;
@@ -158,7 +160,11 @@ nav {
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
-    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+    /* DIFFERENT TRANSITIONS FOR OPENING VS CLOSING */
+    transition: 
+        opacity 0.2s ease 0s, 
+        transform 0.2s ease 0s,
+        visibility 0s ease 2s; /* 2s delay for closing */
 }
 
 .login-dropdown:hover .dropdown-menu,
@@ -166,7 +172,11 @@ nav {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
-    transition-delay: 0s;
+    /* NO DELAY WHEN OPENING - OVERRIDE THE 2s DELAY */
+    transition: 
+        opacity 0.2s ease 0s,
+        transform 0.2s ease 0s,
+        visibility 0s ease 0s;
 }
 
 /* Dropdown menu links */

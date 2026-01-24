@@ -1,7 +1,12 @@
 from flask import  Flask, render_template, redirect, url_for, flash, request, session
 from datetime import datetime
-import os
 import mysql.connector
+from werkzeug.utils import secure_filename
+import os
+
+
+
+
 
 
 app = Flask(__name__)
@@ -15,6 +20,15 @@ def get_db_connection():
         database="online_business_website"
     )
     return conn
+
+
+app.config['UPLOAD_FOLDER'] = 'static/assets/uploads/products'
+app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg', 'gif'}
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024 
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
 
 @app.route('/')
 def index():
@@ -45,13 +59,13 @@ def admin_login():
         conn.close()
 
         if user and user.get('password') == password:
+            session['Admin_id'] = user['Admin_ID'] 
             flash("✅ Logged in Successfully!")
             return redirect(url_for('admin_dashboard'))  
         else:
             flash("❌ Invalid Login Information! Try Again.")
             return redirect(url_for('admin_login'))
 
-    # GET request
     return render_template('admin_login.html')
 
     
@@ -200,7 +214,7 @@ def remove_from_cart(product_id):
 
     cart = session.get('cart', {})
 
-    product_id = str(product_id)   # ← THIS is the fix
+    product_id = str(product_id)   
 
     if product_id in cart:
         del cart[product_id]
@@ -209,7 +223,69 @@ def remove_from_cart(product_id):
         flash('Item removed from cart', 'success')
 
     return redirect(url_for('cart'))
+ 
+@app.route('/admin_add_products', methods=['GET', 'POST'])
+def admin_add_product():
+    if 'Admin_id' not in session:
+        flash("❌ Please Login as Admin.")
+        return redirect(url_for('admin_login'))
+    
+    if request.method == 'POST':
+        # Get form data
+        pname = request.form['product_name']
+        pdesc = request.form['product_desc']
+        price = request.form['price']
+        ptype = request.form['type']
+        squantity = request.form.get('s_quantity', 0)  # Default to 0 if not provided
+        
+        # Handle file upload
+        product_image = None
+        if 'product_image' in request.files:
+            file = request.files['product_image']
+            if file and file.filename != '' and allowed_file(file.filename):
+                # Generate unique filename
+                filename = secure_filename(file.filename)
+                unique_filename = f"{int(time.time())}_{filename}"
+                
+                # Create upload directory if it doesn't exist
+                os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+                
+                # Save file
+                file_path = os.path.join(UPLOAD_FOLDER, unique_filename)
+                file.save(file_path)
+                
+                # Store just the filename in database
+                product_image = unique_filename
+        
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
 
+        try:
+            if product_image:
+                cursor.execute("""
+                    INSERT INTO products (product_name, product_desc, price, type, s_quantity, product_image) 
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                """, (pname, pdesc, price, ptype, squantity, product_image))
+            else:
+                cursor.execute("""
+                    INSERT INTO products (product_name, product_desc, price, type, s_quantity) 
+                    VALUES (%s, %s, %s, %s, %s)
+                """, (pname, pdesc, price, ptype, squantity))
+            
+            conn.commit()
+            flash("✅ Product Added Successfully!")
+            return redirect(url_for('admin_dashboard'))
+            
+        except Exception as e:
+            flash(f"⚠️ Error adding product: {str(e)}")
+            return redirect(url_for('admin_add_product'))
+            
+        finally:
+            cursor.close()
+            conn.close()
+    
+    # GET request - render the form
+    return render_template('add_product.html')
 
 @app.route('/View_Products', methods=['GET', 'POST'])
 def view_products():

@@ -8,122 +8,283 @@
 body {
     background: #020617;
     color: #e5e7eb;
+    min-height: 100vh;
+    padding-top: 70px;
+}
+
+/* NAVBAR */
+.top-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    background: #020617;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    border-bottom: 1px solid #1e293b;
 }
 
 .page-wrapper {
     display: flex;
+    min-height: calc(100vh - 70px);
 }
 
 /* SIDEBAR */
 .sidebar {
-    width: 260px;
-    height: 100vh;
+    width: 260px; /* Back to original */
+    height: calc(100vh - 70px);
     background: #020617;
     border-right: 1px solid #1e293b;
     position: fixed;
-    top: 0;
+    top: 70px;
     left: 0;
-}
-
-.sidebar-header {
-    padding: 20px;
-    font-size: 1.2rem;
-    font-weight: 600;
-}
-
-.sidebar-links {
-    list-style: none;
-    padding: 10px;
-}
-
-.sidebar-links li {
-    margin: 10px 0;
-}
-
-.sidebar-links a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 15px;
-    color: #cbd5f5;
-    text-decoration: none;
-    border-radius: 8px;
-    transition: background 0.2s;
-}
-
-.sidebar-links a:hover {
-    background: #1e293b;
+    overflow-y: auto;
+    z-index: 900;
 }
 
 /* MAIN CONTENT */
 .content {
     margin-left: 260px;
-    padding: 40px;
-    width: 100%;
+    width: calc(100% - 260px);
+    min-height: calc(100vh - 70px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 30px; /* Better than 20px */
 }
 
 .content h1 {
-    margin-bottom: 30px;
-    font-size: 1.8rem;
+    margin-bottom: 30px; /* Better spacing */
+    font-size: 1.7rem; /* Good size */
+    text-align: center;
+    width: 100%;
 }
 
-/* FORM */
+/* FORM CONTAINER */
+.form-container {
+    width: 100%;
+    max-width: 550px; /* Better width */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* FORM - Better size */
 .product-form {
-    max-width: 600px;
+    width: 700px;
     background: #020617;
-    padding: 30px;
-    border-radius: 12px;
+    padding: 35px; /* Better padding */
+    border-radius: 18px; /* Nice radius */
     border: 1px solid #1e293b;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
 
+/* FORM GROUPS */
 .form-group {
     display: flex;
     flex-direction: column;
-    margin-bottom: 20px;
+    margin-bottom: 22px; /* Good spacing */
 }
 
 .form-group label {
-    margin-bottom: 6px;
-    font-size: 0.9rem;
+    margin-bottom: 8px;
+    font-size: 0.9rem; /* Readable size */
     color: #94a3b8;
+    font-weight: 500;
 }
 
+/* INPUTS - Good size */
 .form-group input,
 .form-group textarea,
 .form-group select {
-    padding: 12px;
+    padding: 12px; /* Comfortable */
     border-radius: 8px;
     border: 1px solid #1e293b;
-    background: #020617;
+    background: #0f172a;
     color: #e5e7eb;
     outline: none;
+    font-size: 0.95rem; /* Readable */
+    transition: border-color 0.3s, box-shadow 0.3s;
 }
 
 .form-group textarea {
-    resize: none;
-    height: 120px;
+    resize: vertical;
+    min-height: 100px; /* Good height */
+    max-height: 180px;
 }
 
 .form-group input:focus,
 .form-group textarea:focus,
 .form-group select:focus {
     border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
 }
 
-/* BUTTON */
+/* FILE INPUT */
+.form-group input[type="file"] {
+    padding: 10px;
+    font-size: 0.9rem;
+    background: transparent;
+    border: 1px dashed #1e293b;
+    cursor: pointer;
+}
+
+.form-group input[type="file"]:hover {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.05);
+}
+
+/* BUTTON - Good size */
 .submit-btn {
     width: 100%;
-    padding: 14px;
+    padding: 14px; /* Comfortable */
     background: #38bdf8;
     color: #020617;
     border: none;
-    border-radius: 10px;
+    border-radius: 9px;
     font-weight: 600;
+    font-size: 0.95rem;
     cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.15s;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
 }
 
 .submit-btn:hover {
+    background: #0ea5e9;
     transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgba(56,189,248,0.3);
+    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.3);
+}
+
+.submit-btn:active {
+    transform: translateY(0);
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 220px;
+    }
+    
+    .content {
+        margin-left: 220px;
+        width: calc(100% - 220px);
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding-top: 0;
+    }
+    
+    .top-nav {
+        position: relative;
+        height: auto;
+        padding: 20px;
+    }
+    
+    .page-wrapper {
+        flex-direction: column;
+        min-height: 100vh;
+    }
+    
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        top: 0;
+        border-right: none;
+        border-bottom: 1px solid #1e293b;
+    }
+    
+    .content {
+        margin-left: 0;
+        width: 100%;
+        padding: 25px 20px;
+        min-height: auto;
+    }
+    
+    .product-form {
+        padding: 30px;
+        max-width: 100%;
+    }
+    
+    .content h1 {
+        font-size: 1.6rem;
+        margin-bottom: 25px;
+    }
+}
+
+@media (max-width: 480px) {
+    .content {
+        padding: 20px 15px;
+    }
+    
+    .product-form {
+        padding: 25px 20px;
+        border-radius: 12px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        padding: 11px;
+        font-size: 0.9rem;
+    }
+    
+    .submit-btn {
+        padding: 13px;
+        font-size: 0.9rem;
+    }
+    
+    .content h1 {
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+    }
+}
+
+/* SCROLLBAR STYLING */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.product-form {
+    animation: fadeIn 0.5s ease-out;
 }

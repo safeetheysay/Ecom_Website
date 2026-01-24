@@ -15,21 +15,8 @@
 <body>
 
 <!-- NAVBAR -->
-<nav class="top-nav">
-    <div class="logo">Online Biz</div>
 
-    <ul class="nav-links">
-        <li><a href="{{ url_for('user_dashboard') }}">Home</a></li>
-        <li><a class="active" href="{{ url_for('view_products') }}">Products</a></li>
-    </ul>
-
-    <div class="nav-icons">
-        <a href="{{ url_for('cart') }}" class="cart-icon">
-            🛒 <span class="cart-count">{{ cart_count }}</span>
-        </a>
-    </div>
-</nav>
-
+    {% include 'includes/user_navbar.html' %}
 <div class="dashboard-wrapper">
 
     <!-- SIDEBAR (REUSED) -->
@@ -43,7 +30,7 @@
         <div class="products-grid">
             {% for product in products %}
             <div class="product-card">
-                <img src="{{ url_for('static', filename='uploads/' + product.product_img_name) }}">
+                <img src="#">
 
                 <div class="product-info">
                     <h3>{{ product.product_name }}</h3>
