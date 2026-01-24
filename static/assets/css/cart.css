@@ -1,0 +1,305 @@
+/* =====================
+   GLOBAL RESET
+===================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    background: #f5f7fa;
+    color: #1e293b;
+    overflow-x: hidden;
+}
+
+/* =====================
+   DASHBOARD LAYOUT
+===================== */
+.dashboard-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =====================
+   SIDEBAR
+===================== */
+.sidebar {
+    width: 260px;
+    background: #020617;
+    color: #fff;
+    height: 100vh;
+    transition: width 0.3s ease, left 0.3s ease;
+    overflow: hidden;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2000;
+}
+
+.sidebar.collapsed {
+    width: 80px;
+}
+
+/* Sidebar header */
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+#toggleBtn {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.sidebar-header h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Sidebar links */
+.sidebar-links {
+    list-style: none;
+    padding: 12px;
+}
+
+.sidebar-links li {
+    margin: 10px 0;
+}
+
+.sidebar-links a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    color: #e5e7eb;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+}
+
+.sidebar-links a:hover {
+    background: #1e293b;
+}
+
+.sidebar-links .icon {
+    font-size: 1.2rem;
+    min-width: 22px;
+    text-align: center;
+}
+
+/* Collapsed behavior */
+.sidebar.collapsed .sidebar-links a {
+    justify-content: center;
+}
+
+.sidebar.collapsed .sidebar-links .text {
+    display: none;
+}
+
+.sidebar.collapsed .sidebar-header h3 {
+    display: none;
+}
+
+/* =====================
+   MAIN CONTENT
+===================== */
+.dashboard-content {
+    flex: 1;
+    margin-left: 260px;
+    padding: 20px;
+    transition: margin-left 0.3s ease;
+}
+
+.sidebar.collapsed ~ .dashboard-content {
+    margin-left: 80px;
+}
+
+/* =====================
+   TOP NAVBAR
+===================== */
+.top-nav {
+    width: 100%;
+    background: #ffffff;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+/* =====================
+   CART PAGE
+===================== */
+.cart-container {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 14px;
+    text-align: center;
+}
+
+th {
+    background: #f0f4f8;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+td img {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+/* Quantity buttons */
+.quantity-controls button {
+    background: #f0f4f8;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.quantity-controls button:hover {
+    background: #dbeafe;
+}
+
+/* Remove button */
+.remove-btn {
+    background: #f87171;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.remove-btn:hover {
+    background: #ef4444;
+}
+
+/* Checkout */
+.total-container {
+    text-align: right;
+    margin-top: 20px;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.checkout-btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 12px 25px;
+    background: #38bdf8;
+    color: white;
+    border-radius: 12px;
+    text-decoration: none;
+}
+
+.checkout-btn:hover {
+    background: #0ea5e9;
+}
+
+/* Empty cart */
+.empty-cart {
+    text-align: center;
+    padding: 50px 0;
+    color: #64748b;
+}
+
+.empty-cart i {
+    font-size: 3rem;
+    color: #38bdf8;
+    margin-bottom: 15px;
+}
+
+/* =====================
+   RESPONSIVE
+===================== */
+
+/* Tablets */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 220px;
+    }
+
+    .dashboard-content {
+        margin-left: 220px;
+        padding: 16px;
+    }
+
+    .sidebar.collapsed {
+        width: 70px;
+    }
+
+    .sidebar.collapsed ~ .dashboard-content {
+        margin-left: 70px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .sidebar {
+        left: -260px;
+        width: 260px;
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    .sidebar.collapsed {
+        width: 260px;
+    }
+
+    .dashboard-content {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    table {
+        min-width: 650px;
+    }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+    .sidebar-links a {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+
+    td img {
+        width: 45px;
+        height: 45px;
+    }
+
+    .checkout-btn {
+        width: 100%;
+        text-align: center;
+    }
+}

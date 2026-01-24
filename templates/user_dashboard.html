@@ -15,33 +15,19 @@
 </head>
 <body>
 
-    <!-- NAVBAR (your existing vibe, reused) -->
-    <nav class="top-nav">
-        <div class="logo">Online Biz</div>
 
-        <ul class="nav-links">
-            <li><a href="{{ url_for('user_dashboard' )}}">Home</a></li>
-            <li><a href="#">Products</a></li>
-        </ul>
-
-        <div class="nav-icons">
-            <span>🔍</span>
-            <a href="{{ url_for('cart') }}" class="cart-icon">
-                🛒 <span class="cart-count">{{ cart_count or 0 }}</span>
-            </a>
-        </div>
-    </nav>
+   {% include 'includes/user_navbar.html' %}
 
     <!-- DASHBOARD WRAPPER -->
     <div class="dashboard-wrapper">
 
-       <!-- SIDEBAR (REUSED) -->
+       <!-- SIDEBAR -->
     {% include 'includes/user_sidebar.html' %}
 
 
         <!-- MAIN CONTENT -->
         <main class="dashboard-content" id="content">
-            <h1>Welcome Back 👋 {{ session.get('username') }} </h1>
+            <h1>Welcome {{ session.get('username').capitalize() }} 👋 </h1>
             <p class="subtitle">Here’s what’s happening with your account</p>
 
             <div class="stats-grid">

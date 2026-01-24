@@ -36,3 +36,14 @@ const sidebar = document.getElementById("sidebar");
 toggleBtn.addEventListener("click", () => {
     sidebar.classList.toggle("collapsed");
 });
+
+document.querySelector('.submit-btn').addEventListener('click', () => {
+    alert('Product added (UI only for now)');
+});
+
+const mobileBtn = document.getElementById('mobile-menu-btn');
+const navLinks = document.querySelector('.nav-links');
+
+mobileBtn.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+});

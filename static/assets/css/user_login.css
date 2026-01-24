@@ -223,10 +223,13 @@
 
 /* Footer text */
 
+
+
 .auth-footer {
-    margin-top: 26px;
+    margin-top: 50px; /* or 100px for more space */
     font-size: 13px;
-    text-align: center;
+    text-align: center;   /* centers the text */
+    width: 100%;          /* ensures it spans the card/container */
     color: #6b7280;
 }
 

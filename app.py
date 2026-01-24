@@ -20,6 +20,10 @@ def get_db_connection():
 def index():
     return render_template('index.html')
 
+def get_cart_count():
+    cart = session.get('cart', {})
+    return sum(item['quantity'] for item in cart.values())
+
 @app.route('/admin_login', methods=['GET', 'POST'])
 def admin_login():
     if request.method == 'POST':
@@ -72,6 +76,9 @@ def user_login():
         conn.close()
 
         if user and user.get('password') == password:
+
+            session['id'] = user['id']
+            session['username'] = user['username']
             flash("✅ Logged in Successfully!")
             return redirect(url_for('user_dashboard'))  
         else:
@@ -85,11 +92,25 @@ def admin_dashboard():
     return render_template('admin_dashboard.html')
 
 @app.route('/user_dashboard')
-def user_dashboard(): 
+def user_dashboard():
+
+    if 'id' not in session:
+        flash("⚠️ Please Login to Access this Page.")
+        return redirect(url_for('user_login')) 
 
     username = session.get('username')
-    return render_template('user_dashboard.html', username=username)
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
 
+    cursor.execute("""
+    SELECT * FROM users WHERE username=%s 
+    """, (username,))
+    user = cursor.fetchone()
+    
+    cart = session.get('cart', {})
+    cart_count = sum(item['quantity'] for item in cart.values())
+
+    return render_template('user_dashboard.html', user=user, cart_count=cart_count)
 
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -131,10 +152,11 @@ def register():
 @app.route('/cart', methods=['GET', 'POST'])
 def cart():
     cart = session.get('cart', {})
+    cart_count = get_cart_count()
     total = sum(item['price'] * item['quantity'] for item in cart.values())
-    return render_template('cart.html', cart=cart, total=total)
+    return render_template('cart.html', cart=cart, total=total, cart_count=cart_count)
 
-@app.route('/add_to_cart', methods=['GET', 'POST'])
+@app.route('/add_to_cart/<int:product_id>', methods=['GET', 'POST'])
 def add_to_cart(product_id):
     if 'cart' not in session:
         session['cart'] = {}
@@ -155,7 +177,7 @@ def add_to_cart(product_id):
 
     if not product:
         flash("❌ Product Not Found!")
-        return redirect(url_for(user_dashboard))
+        return redirect(url_for('user_dashboard'))
 
     pid = str(product['id'])
 
@@ -165,13 +187,29 @@ def add_to_cart(product_id):
         cart[pid] = {
             'name': product['product_name'],
             'price': float(product['price']),
-            'image': product['prduct_img_name'],
+            'image': product['product_img_name'],
             'quantity': 1
         }
 
     session['cart'] = cart
     flash("✅ Item Added to Cart!")
-    return redirect(url_for(user_dashboard))
+    return redirect(url_for('user_dashboard'))
+
+@app.route('/remove-from-cart/<int:product_id>', methods=['POST'])
+def remove_from_cart(product_id):
+
+    cart = session.get('cart', {})
+
+    product_id = str(product_id)   # ← THIS is the fix
+
+    if product_id in cart:
+        del cart[product_id]
+        session['cart'] = cart
+        session.modified = True
+        flash('Item removed from cart', 'success')
+
+    return redirect(url_for('cart'))
+
 
 @app.route('/View_Products', methods=['GET', 'POST'])
 def view_products():

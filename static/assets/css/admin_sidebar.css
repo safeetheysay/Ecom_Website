@@ -1,0 +1,95 @@
+/* =====================
+   ADMIN SIDEBAR STYLES
+===================== */
+.sidebar {
+    width: 260px;
+    background: #020617;
+    color: #fff;
+    transition: width 0.3s ease;
+    overflow: hidden;
+    height: 100vh;
+    position: fixed;
+    top: 70px;
+    left: 0;
+}
+
+.sidebar.collapsed {
+    width: 80px;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+#toggleBtn {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.sidebar-header h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+/* Sidebar links */
+.sidebar-links {
+    list-style: none;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+.sidebar-links li {
+    margin: 10px 0;
+}
+
+.sidebar-links a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    color: #e5e7eb;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.sidebar-links a:hover {
+    background: #1e293b;
+}
+
+.sidebar-links .icon {
+    font-size: 1.2rem;
+    min-width: 20px;
+    text-align: center;
+}
+
+/* Center icons when collapsed */
+.sidebar.collapsed .sidebar-links a {
+    justify-content: center;
+}
+
+/* Hide text when collapsed */
+.sidebar.collapsed .sidebar-links .text {
+    display: none;
+}
+
+.sidebar.collapsed .sidebar-header h3 {
+    display: none;
+}
+
+/* Shift main content when sidebar collapsed */
+.dashboard-content {
+    margin-left: 260px;
+    transition: margin-left 0.3s ease;
+}
+
+.sidebar.collapsed ~ .dashboard-content {
+    margin-left: 80px;
+}

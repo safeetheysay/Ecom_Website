@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register | Online Biz</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/admin_login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/register.css') }}">
+    {% include "includes/messages.html" %}
 </head>
 <body>
 
-    
+    {% include "includes/general_navbar.html" %}
     <!-- Register Section -->
     <section class="auth-section">
         <div class="auth-card">

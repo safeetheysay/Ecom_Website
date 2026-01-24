@@ -1,0 +1,85 @@
+ <style>/* NAVBAR */
+.top-nav {
+    height: 70px;
+    background: #020617;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+}
+
+.top-nav a {
+    color: #e5e7eb;
+    text-decoration: none;
+    margin: 0 10px;
+}
+
+.cart-icon {
+    position: relative;
+}
+
+.cart-count {
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 50%;
+    position: absolute;
+    top: -8px;
+    right: -10px;
+}
+
+/* NAV LINKS RESET */
+.top-nav .nav-links {
+    list-style: none;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+/* NAV BUTTON STYLE */
+.top-nav .nav-links a {
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #e5e7eb;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.12);
+    transition: all 0.25s ease;
+}
+
+/* HOVER EFFECT */
+.top-nav .nav-links a:hover {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(37,99,235,0.45);
+    transform: translateY(-2px);
+}
+
+/* ACTIVE PAGE (OPTIONAL) */
+.top-nav .nav-links a.active {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #ffffff;
+}
+</style>
+
+<!-- NAVBAR (your existing vibe, reused) -->
+    <nav class="top-nav">
+        <div class="logo">Online Biz</div>
+
+        <ul class="nav-links">
+            <li><a href="{{ url_for('user_dashboard' )}}">Home</a></li>
+            <li><a href="#">Products</a></li>
+        </ul>
+
+        <div class="nav-icons">
+            <span>🔍</span>
+            <a href="{{ url_for('cart') }}" class="cart-icon">
+                🛒 <span class="cart-count">{{ cart_count or 0 }}</span>
+            </a>
+        </div>
+    </nav>

@@ -6,8 +6,10 @@
     <title>Login | Online Biz</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/admin_login.css') }}">
+    {% include 'includes/messages.html' %}
 </head>
 <body>
+    
 {% include "includes/general_navbar.html" %}
     <!-- Login Section -->
     <section class="auth-section">

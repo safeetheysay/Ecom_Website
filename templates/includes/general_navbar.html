@@ -1,92 +1,104 @@
-<style>/* Flash container */
-.flash-container {
+<style>
+/* ======================
+   NAVBAR BASE
+====================== */
+nav {
     position: fixed;
-    top: 120px; /* pushed down so it’s below the navbar */
-    right: 20px;
-    width: auto;
-    max-width: 320px;
-    z-index: 9999;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 80px);
+    max-width: 1400px;
+    padding: 1rem 3rem;
     display: flex;
-    flex-direction: column;
-    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(14px);
+    border-radius: 999px;
+    box-shadow: 
+        0 10px 30px rgba(0,0,0,0.35),
+        inset 0 0 0 1px rgba(255,255,255,0.05);
+    z-index: 1000;
 }
 
-/* Individual flash message */
-.flash-message {
-    background: linear-gradient(135deg, #2563eb, #3b82f6); /* Blue gradient */
-    color: #fff;
-    padding: 15px 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    font-weight: 600;
-    font-size: 0.95rem;
-    opacity: 0;
-    transform: translateY(-20px);
-    animation: slideIn 0.5s forwards, fadeOut 0.5s 3s forwards; /* slide in + fade out */
-}
-
-/* Variants */
-.flash-message.success {
-    background: linear-gradient(135deg, #16a34a, #22c55e); /* green */
-}
-.flash-message.error {
-    background: linear-gradient(135deg, #dc2626, #f43f5e); /* red */
-}
-.flash-message.warning {
-    background: linear-gradient(135deg, #f59e0b, #fbbf24); /* yellow/orange */
-}
-
-/* Animations */
-@keyframes slideIn {
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes fadeOut {
-    to {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-}
-/* LOGIN DROPDOWN */
-.login-dropdown {
-    position: relative;
-    display: inline-block;
-    margin-left: 10px;
-}
-
-.login-dropdown .dropdown-menu {
-    position: absolute;
-    top: 120%;
-    right: 0;
-    background: #020617;
-    border-radius: 12px;
-    width: 160px;
-    display: none;
-    flex-direction: column;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-    overflow: hidden;
-    z-index: 999;
-}
-
-.login-dropdown .dropdown-menu a {
-    padding: 12px 16px;
-    color: #e5e7eb;
+/* Logo */
+.logo {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #ff6b35;
+    letter-spacing: 0.5px;
     text-decoration: none;
-    font-size: 0.9rem;
 }
 
-.login-dropdown .dropdown-menu a:hover {
-    background: #1e293b;
-}
-
-/* SHOW ON HOVER */
-.login-dropdown:hover .dropdown-menu {
+/* Nav Links */
+.nav-links {
     display: flex;
+    gap: 2.2rem;
+    list-style: none;
 }
-/* BASE BUTTON */
+
+.nav-links a {
+    color: #e5e5e5;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+.nav-links a::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: #ff6b35;
+    transform: translateX(-50%);
+    transition: all 0.3s ease;
+}
+
+.nav-links a:hover {
+    color: #ff6b35;
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+/* Icons */
+.nav-icons {
+    display: flex;
+    gap: 1.4rem;
+    align-items: center;
+}
+
+.nav-icons span {
+    font-size: 1.2rem;
+    color: #e5e5e5;
+    cursor: pointer;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.nav-icons span:hover {
+    color: #ff6b35;
+    transform: scale(1.15);
+}
+
+/* Cart Badge */
+.cart-badge {
+    background: #ff6b35;
+    color: white;
+    border-radius: 50%;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.7rem;
+    position: relative;
+    top: -8px;
+    left: -6px;
+}
+
+/* Buttons */
 .btn {
     padding: 10px 18px;
     border-radius: 999px;
@@ -102,36 +114,124 @@
     gap: 6px;
 }
 
-/* REGISTER BUTTON – PRIMARY */
 .register-btn {
     background: linear-gradient(135deg, #2563eb, #3b82f6);
     color: #ffffff;
     box-shadow: 0 8px 20px rgba(37,99,235,0.35);
 }
-
 .register-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 12px 28px rgba(37,99,235,0.55);
     background: linear-gradient(135deg, #1d4ed8, #2563eb);
 }
 
-/* LOGIN BUTTON – GLASS STYLE */
 .login-btn {
     background: rgba(255,255,255,0.08);
     color: #e5e7eb;
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255,255,255,0.15);
 }
-
 .login-btn:hover {
     background: rgba(255,255,255,0.15);
     border-color: rgba(255,255,255,0.3);
     transform: translateY(-2px);
 }
 
-</style><!-- Navigation -->
-    <nav>
-    <div class="logo">Online Biz</div>
+/* Dropdown Menus */
+.login-dropdown, .user-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.login-dropdown .dropdown-menu,
+.user-dropdown .dropdown-menu {
+    position: absolute;
+    top: 120%;
+    right: 0;
+    background: #020617;
+    border-radius: 12px;
+    width: 160px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.login-dropdown:hover .dropdown-menu,
+.user-dropdown:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition-delay: 0s;
+}
+
+/* Dropdown menu links */
+.login-dropdown .dropdown-menu a,
+.user-dropdown .dropdown-menu a {
+    padding: 12px 16px;
+    color: #e5e7eb;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.login-dropdown .dropdown-menu a:hover,
+.user-dropdown .dropdown-menu a:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ff6b35;
+}
+
+/* Mobile Menu Button */
+#mobile-menu-btn {
+    display: none;
+    font-size: 1.6rem;
+    color: #e5e5e5;
+    cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #mobile-menu-btn {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 0;
+        flex-direction: column;
+        background: #020617;
+        padding: 10px 15px;
+        border-radius: 12px;
+        gap: 1rem;
+        z-index: 999;
+    }
+
+    .nav-links.active {
+        display: flex;
+    }
+
+    .nav-icons {
+        gap: 1rem;
+    }
+}
+
+/* Very small screens */
+@media (max-width: 480px) {
+    .logo { font-size: 1.4rem; }
+    .nav-icons span { font-size: 1rem; }
+}
+</style>
+
+<nav>
+    <a href="{{ url_for('index') }}" class="logo">Online Biz</a>
+    <span id="mobile-menu-btn">☰</span>
 
     <ul class="nav-links">
         <li><a href="{{ url_for('index') }}">Home</a></li>
@@ -141,44 +241,39 @@
     </ul>
 
     <div class="nav-icons">
-
-        <span class="search-icon">🔍</span>
+        <!-- <span class="search-icon">🔍</span> -->
 
         {% if session.get('user_id') %}
-
-            <!-- CART (ONLY LOGGED IN) -->
             <a href="{{ url_for('cart') }}" class="cart-icon">
                 🛒 <span id="cart-count">{{ cart_count or 0 }}</span>
             </a>
-
-            <!-- USER DROPDOWN -->
             <div class="user-dropdown">
-                <button class="user-btn">
-                    👤 {{ session.get('username') }}
-                </button>
-
+                <button class="user-btn">👤 {{ session.get('username') }}</button>
                 <div class="dropdown-menu">
                     <a href="{{ url_for('user_dashboard') }}">Dashboard</a>
                     <a href="{{ url_for('orders') }}">My Orders</a>
                     <a href="{{ url_for('logout') }}">Logout</a>
                 </div>
             </div>
-
         {% else %}
-  <!-- REGISTER (OUTSIDE) -->
-        <a href="{{ url_for('register') }}" class="btn register-btn">Register</a>
-
-        <!-- LOGIN DROPDOWN -->
-        <div class="login-dropdown">
-            <button class="btn login-btn">Login</button>
-
-            <div class="dropdown-menu">
-                <a href="{{ url_for('user_login') }}">User Login</a>
-                <a href="{{ url_for('admin_login') }}">Admin Login</a>
+            <a href="{{ url_for('register') }}" class="btn register-btn">Register</a>
+            <div class="login-dropdown">
+                <button class="btn login-btn">Login</button>
+                <div class="dropdown-menu">
+                    <a href="{{ url_for('user_login') }}">User Login</a>
+                    <a href="{{ url_for('admin_login') }}">Admin Login</a>
+                </div>
             </div>
-        </div>
-
         {% endif %}
-
     </div>
 </nav>
+
+<script>
+    // Mobile menu toggle
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const navLinks = document.querySelector('.nav-links');
+
+    mobileBtn.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+    });
+</script>

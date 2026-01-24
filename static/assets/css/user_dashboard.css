@@ -48,55 +48,7 @@ body {
     height: calc(100vh - 70px);
 }
 
-/* SIDEBAR */
-.sidebar {
-    width: 260px;
-    background: #020617;
-    color: #fff;
-    transition: width 0.3s ease;
-    overflow: hidden;
-}
 
-.sidebar.collapsed {
-    width: 80px;
-}
-
-.sidebar-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 20px;
-}
-
-#toggleBtn {
-    background: none;
-    border: none;
-    color: #fff;
-    font-size: 1.4rem;
-    cursor: pointer;
-}
-
-.sidebar-links {
-    list-style: none;
-    padding: 10px;
-}
-
-.sidebar-links li {
-    margin: 10px 0;
-}
-
-.sidebar-links a {
-    display: block;
-    padding: 12px 15px;
-    color: #e5e7eb;
-    text-decoration: none;
-    border-radius: 8px;
-    transition: background 0.2s;
-}
-
-.sidebar-links a:hover {
-    background: #1e293b;
-}
 
 /* CONTENT */
 .dashboard-content {
@@ -166,29 +118,4 @@ body {
 .top-nav .nav-links a.active {
     background: linear-gradient(135deg, #1d4ed8, #2563eb);
     color: #ffffff;
-}
-/* CENTER ICONS WHEN COLLAPSED */
-.sidebar.collapsed .sidebar-links a {
-    display: flex;
-    justify-content: center;
-}
-
-/* HIDE TEXT */
-.sidebar.collapsed .sidebar-links .text {
-    display: none;
-}
-
-/* HIDE SIDEBAR TITLE */
-.sidebar.collapsed .sidebar-header h3 {
-    display: none;
-}
-
-/* SHIFT MAIN CONTENT */
-.dashboard-content {
-    transition: margin-left 0.3s ease;
-    margin-left: 260px;
-}
-
-.sidebar.collapsed ~ .dashboard-content {
-    margin-left: 80px;
 }

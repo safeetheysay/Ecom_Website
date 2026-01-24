@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🛒 My Cart | Online Biz</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/user_dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/cart.css') }}">
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    {% include 'includes/messages.html' %}
+</head>
+<body>
+
+   {% include 'includes/user_navbar.html' %}
+
+    <!-- DASHBOARD WRAPPER -->
+    <div class="dashboard-wrapper">
+
+        <!-- SIDEBAR -->
+        {% include 'includes/user_sidebar.html' %}
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-content" id="content">
+
+            <h1>🛒 Your Cart</h1>
+
+            <div class="cart-container">
+                {% if cart %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Product Name</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pid, item in cart.items() %}
+                            <tr>
+                                <td><img src="{{ url_for('static', filename='products/' ~ item.image) }}" alt="{{ item.name }}"></td>
+                                <td>{{ item.name }}</td>
+                                <td>${{ '%.2f'|format(item.price) }}</td>
+                                <td class="quantity-controls">
+                                    <form action="#" method="POST" style="display:inline;">
+                                        <button name="action" value="decrease">-</button>
+                                    </form>
+                                    {{ item.quantity }}
+                                    <form action="#" method="POST" style="display:inline;">
+                                        <button name="action" value="increase">+</button>
+                                    </form>
+                                </td>
+                                <td>${{ '%.2f'|format(item.price * item.quantity) }}</td>
+                                <td>
+                                    <form action="{{ url_for('remove_from_cart', product_id=pid)}}" method="POST">
+                                        <button type="submit" class="remove-btn"><i class="fa-solid fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <div class="total-container">
+                        {% set total = 0 %}
+                        {% for pid, item in cart.items() %}
+                            {% set total = total + (item.price * item.quantity) %}
+                        {% endfor %}
+                        <p>Total: ${{ '%.2f'|format(total) }}</p>
+                        <a href="#" class="checkout-btn">Proceed to Checkout</a>
+                    </div>
+
+                {% else %}
+                    <div class="empty-cart">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <p>Your cart is empty!</p>
+                        <a href="{{ url_for('view_products') }}" class="checkout-btn">Shop Now</a>
+                    </div>
+                {% endif %}
+            </div>
+
+        </main>
+    </div>
+
+    <!-- JS -->
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+</body>
+</html>
