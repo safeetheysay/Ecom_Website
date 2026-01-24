@@ -19,7 +19,7 @@
                 Create your account to start shopping.
             </p>
 
-            <form method="POST" action="/register" class="auth-form">
+            <form method="POST" action="/register" class="auth-form" enctype="multipart/form-data">
 
                 <div class="input-group">
                     <label>Username</label>
@@ -50,6 +50,12 @@
                     <label>Phone Number</label>
                     <input type="text" name="phone" placeholder="+92 3XX XXXXXXX">
                 </div>
+
+                <div class="form-group">
+                <label>Profile Photo</label>
+                <input type="file" name="profile_image" accept="Image*/">
+            </div>
+
 
                 <button type="submit" class="auth-btn">
                     Register

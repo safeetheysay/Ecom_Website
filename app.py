@@ -126,42 +126,68 @@ def user_dashboard():
 
     return render_template('user_dashboard.html', user=user, cart_count=cart_count)
 
-
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
+
+        # Get form data
         username = request.form['username']
-        email = request.form['email'] 
+        email = request.form['email']
         password = request.form['password']
         address = request.form['address']
         phone = request.form['phone']
 
+        # Get image file
+        image = request.files.get('profile_image')
+
+        # Validate required fields
         if not username or not email or not password:
-            flash("Please fill all the required Fields!")
+            flash("⚠️ Please fill all the required fields!")
             return redirect(url_for('register'))
 
-        cursor.execute("SELECT * FROM users WHERE username=%s",(username,))
+        # Check if username exists
+        cursor.execute("SELECT * FROM users WHERE username=%s", (username,))
         if cursor.fetchone():
             flash("❌ Username Already Exists!")
             cursor.close()
             conn.close()
             return redirect(url_for('register'))
 
-        cursor.execute("SELECT * FROM users WHERE email=%s",(email,))
+        # Check if email exists
+        cursor.execute("SELECT * FROM users WHERE email=%s", (email,))
         if cursor.fetchone():
             flash("❌ Email Already Exists!")
             cursor.close()
             conn.close()
             return redirect(url_for('register'))
 
-        cursor.execute("""INSERT INTO users (username,email,password,address,phone) VALUES (%s,%s,%s,%s,%s)""",(username,email,password,address,phone))
+        # Handle image upload
+        image_filename = None
+        if image and allowed_file(image.filename):
+            filename = secure_filename(image.filename)
+            # Save to 'static/uploads' folder
+            upload_folder = os.path.join(current_app.root_path, 'static/uploads')
+            os.makedirs(upload_folder, exist_ok=True)
+            image.save(os.path.join(upload_folder, filename))
+            image_filename = filename
+
+        # Insert user into DB
+        cursor.execute("""
+            INSERT INTO users (username, email, password, address, phone, profile_image)
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """, (username, email, password, address, phone, image_filename))
+
         conn.commit()
         cursor.close()
         conn.close()
 
+        flash("✅ Registration Successful!")
+        return redirect(url_for('login'))
+
     return render_template('register.html')
+
 
 @app.route('/cart', methods=['GET', 'POST'])
 def cart():
@@ -231,30 +257,29 @@ def admin_add_product():
         return redirect(url_for('admin_login'))
     
     if request.method == 'POST':
-        # Get form data
+        
         pname = request.form['product_name']
         pdesc = request.form['product_desc']
         price = request.form['price']
         ptype = request.form['type']
-        squantity = request.form.get('s_quantity', 0)  # Default to 0 if not provided
+        squantity = request.form.get('s_quantity', 0)
         
-        # Handle file upload
+        
         product_image = None
         if 'product_image' in request.files:
             file = request.files['product_image']
             if file and file.filename != '' and allowed_file(file.filename):
-                # Generate unique filename
+                
                 filename = secure_filename(file.filename)
                 unique_filename = f"{int(time.time())}_{filename}"
                 
-                # Create upload directory if it doesn't exist
+                
                 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
                 
-                # Save file
+                
                 file_path = os.path.join(UPLOAD_FOLDER, unique_filename)
                 file.save(file_path)
                 
-                # Store just the filename in database
                 product_image = unique_filename
         
         conn = get_db_connection()
@@ -283,8 +308,7 @@ def admin_add_product():
         finally:
             cursor.close()
             conn.close()
-    
-    # GET request - render the form
+
     return render_template('add_product.html')
 
 @app.route('/View_Products', methods=['GET', 'POST'])
@@ -308,6 +332,53 @@ def view_products():
         cart_count=cart_count
     )
 
+@app.route('/admin_view_users', methods=['GET', 'POST'])
+def admin_view_users():
+    if 'Admin_id' not in session:
+        flash("⚠️ Please Login as Admin!")
+        return redirect(url_for('admin_login'))
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+    SELECT * FROM users 
+    """)
+    users = cursor.fetchall()
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    return render_template('manage_users.html', users=users)
+
+@app.route('/admin_delete_users/<int:id>', methods=['GET', 'POST'])
+def admin_delete_users(id):
+    if 'Admin_id' not in session:
+        flash("⚠️ Please Login as Admin!")
+        return redirect(url_for('admin_login'))
+
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+
+        cursor.execute("""
+        DELETE * FROM users WHERE id=%s
+        """, (id,))
+
+        conn.commit()
+
+        cursor.close()
+        conn.close()
+
+        flash("✅ User Deleted SuccessFully!")
+        return redirect(url_for('admin_view_users'))
+    
+    except Exception as e:
+        print("Error Deleting User:", e)
+        flash("⚠️ An error occurred while deleting the user!")
+        return redirect(url_for('admin_view_users'))
+ 
 @app.route('/admin_logout', methods=['GET', 'POST'])
 def admin_logout():
     

@@ -23,7 +23,7 @@
     <main class="content">
         <h1>Add New Product</h1>
 
-        <form class="product-form" method="post" action="{{ url_for('admin_add_product') }}">
+        <form class="product-form" method="post" action="{{ url_for('admin_add_product') }}" enctype="multipart/form-data">
             <div class="form-group">
                 <label>Product Name</label>
                 <input type="text" name="product_name" placeholder="Enter product name">
@@ -56,7 +56,7 @@
 
             <div class="form-group">
                 <label>Product Image</label>
-                <input type="file" name="product_image">
+                <input type="file" name="product_image" accept*/>
             </div>
 
             <button type="submit" class="submit-btn">

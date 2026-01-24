@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Users | Online Biz</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/user_dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/manage_users.css') }}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    {% include 'includes/messages.html' %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+{% include 'includes/user_navbar.html' %}
+
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR -->
+    {% include 'includes/user_sidebar.html' %}
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-content">
+        <h1>Manage Users 👥</h1>
+        <p class="subtitle">View all registered users and remove if necessary</p>
+
+        <div class="users-list">
+            {% for user in users %}
+            <div class="user-card">
+                <img src="https://via.placeholder.com/100x100?text=Avatar" alt="User Avatar">
+
+                <div class="user-info">
+                    <h3>{{ user.username }}</h3>
+                    <p>Email: {{ user.email }}</p>
+                    <p>ID: {{ user.id }}</p>
+                </div>
+
+                <form action="{{ url_for('admin_delete_users', id=user.id) }}" method="POST"
+                      onsubmit="return confirm('Are you sure you want to delete this user?');">
+                    <button type="submit" class="delete-btn">
+                        <i class="fa-solid fa-trash"></i> Delete
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+</body>
+</html>
