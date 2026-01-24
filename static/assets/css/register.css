@@ -163,6 +163,40 @@
     transition: background 0.2s, transform 0.15s;
 }
 
+/* File Upload */
+
+.file-upload input[type="file"] {
+    display: none;
+}
+
+.file-btn {
+    display: inline-block;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px dashed #d1d5db;
+    background: #f9fafb;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.file-btn:hover {
+    background: #f3f4f6;
+    border-color: #111827;
+}
+
+.file-name {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #6b7280;
+    text-align: center;
+}
+
 .social-btn:hover {
     background: #f3f4f6;
     transform: translateY(-1px);
@@ -209,3 +243,4 @@ nav .logo, nav .nav-links a {
         transform: translateY(0);
     }
 }
+

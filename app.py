@@ -1,4 +1,4 @@
-from flask import  Flask, render_template, redirect, url_for, flash, request, session
+from flask import  Flask, render_template, redirect, url_for, flash, request, session, current_app
 from datetime import datetime
 import mysql.connector
 from werkzeug.utils import secure_filename
@@ -27,7 +27,7 @@ app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg', 'gif'}
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024 
 
 def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
 
 
 @app.route('/')
@@ -163,17 +163,16 @@ def register():
             conn.close()
             return redirect(url_for('register'))
 
-        # Handle image upload
+        
         image_filename = None
         if image and allowed_file(image.filename):
             filename = secure_filename(image.filename)
-            # Save to 'static/uploads' folder
+            
             upload_folder = os.path.join(current_app.root_path, 'static/uploads')
             os.makedirs(upload_folder, exist_ok=True)
             image.save(os.path.join(upload_folder, filename))
             image_filename = filename
 
-        # Insert user into DB
         cursor.execute("""
             INSERT INTO users (username, email, password, address, phone, profile_image)
             VALUES (%s, %s, %s, %s, %s, %s)
@@ -184,7 +183,7 @@ def register():
         conn.close()
 
         flash("✅ Registration Successful!")
-        return redirect(url_for('login'))
+        return redirect(url_for('user_login'))
 
     return render_template('register.html')
 

@@ -51,10 +51,17 @@
                     <input type="text" name="phone" placeholder="+92 3XX XXXXXXX">
                 </div>
 
-                <div class="form-group">
-                <label>Profile Photo</label>
-                <input type="file" name="profile_image" accept="Image*/">
-            </div>
+             <div class="input-group file-upload">
+    <label for="profile_image">Profile Image</label>
+
+    <input type="file" id="profile_image" name="profile_image" accept="image/*">
+
+    <label for="profile_image" class="file-btn">
+        Choose Image
+    </label>
+
+    <span class="file-name">No file chosen</span>
+</div>
 
 
                 <button type="submit" class="auth-btn">
@@ -68,6 +75,18 @@
             </p>
         </div>
     </section>
+<script >document.addEventListener('DOMContentLoaded', function () {
+    const fileInput = document.getElementById('profile_image');
+    const fileNameSpan = document.querySelector('.file-name');
 
+    if (!fileInput || !fileNameSpan) return;
+
+    fileInput.addEventListener('change', function () {
+        fileNameSpan.textContent = this.files.length
+            ? this.files[0].name
+            : 'No file chosen';
+    });
+});
+</script>
 </body>
 </html>
