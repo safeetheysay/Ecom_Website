@@ -1,14 +1,19 @@
-<style>/* SIDEBAR */
+<style>
+
+/* SIDEBAR */
 .sidebar {
     width: 260px;
-    height: 100vh;          /* 👈 THIS controls height */
+    height: calc(100vh - 70px); /* Better calculation */
     background: #020617;
     color: #fff;
-    transition: width 0.3s ease;
+    transition: all 0.3s ease;
     overflow: hidden;
-    position: fixed;        /* 👈 IMPORTANT */
+    position: fixed;
     top: 70px;
     left: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
 }
 
 .sidebar.collapsed {
@@ -20,6 +25,8 @@
     align-items: center;
     gap: 10px;
     padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
 }
 
 #toggleBtn {
@@ -28,50 +35,184 @@
     color: #fff;
     font-size: 1.4rem;
     cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+#toggleBtn:hover {
+    transform: scale(1.1);
 }
 
 .sidebar-links {
     list-style: none;
-    padding: 10px;
+    padding: 15px 10px;
+    margin: 0;
+    flex: 1;
+    overflow-y: auto;
 }
 
 .sidebar-links li {
-    margin: 10px 0;
+    margin: 8px 0;
 }
 
 .sidebar-links a {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 12px;
     padding: 12px 15px;
     color: #e5e7eb;
     text-decoration: none;
     border-radius: 8px;
-    transition: background 0.2s;
+    transition: all 0.2s ease;
 }
 
 .sidebar-links a:hover {
     background: #1e293b;
+    transform: translateX(5px);
+}
+
+.sidebar-links a.active {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.icon {
+    font-size: 1.2rem;
+    min-width: 24px;
+    text-align: center;
 }
 
 /* CENTER ICONS WHEN COLLAPSED */
 .sidebar.collapsed .sidebar-links a {
-    display: flex;
     justify-content: center;
+    padding: 12px;
 }
 
-/* HIDE TEXT */
+/* HIDE TEXT WHEN COLLAPSED */
 .sidebar.collapsed .sidebar-links .text {
     display: none;
 }
 
-/* HIDE SIDEBAR TITLE */
+/* HIDE SIDEBAR TITLE WHEN COLLAPSED */
 .sidebar.collapsed .sidebar-header h3 {
     display: none;
+}
+
+/* Dark mode for sidebar */
+.dark-mode .sidebar {
+    background: #0f172a;
+    border-right: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.dark-mode .sidebar-links a:hover {
+    background: rgba(59, 130, 246, 0.1);
+}
+
+.dark-mode .sidebar-links a.active {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+}
+
+/* Dark Mode Toggle Container */
+.dark-mode-toggle {
+    margin-top: auto;
+    padding: 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+}
+
+.dark-mode-toggle-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    padding: 12px;
+    background: rgba(59, 130, 246, 0.1);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.dark-mode-toggle-inner:hover {
+    background: rgba(59, 130, 246, 0.2);
+    transform: translateY(-2px);
+}
+
+.dark-mode-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1e293b;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.dark-mode-text {
+    flex: 1;
+}
+
+.dark-mode-text div:first-child {
+    font-weight: 600;
+    color: #e2e8f0;
+    font-size: 0.9rem;
+}
+
+.dark-mode-text div:last-child {
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+.toggle-switch {
+    width: 48px;
+    height: 24px;
+    background: #3b82f6;
+    border-radius: 12px;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.toggle-switch.active {
+    background: #10b981;
+}
+
+.toggle-switch-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.toggle-switch.active .toggle-switch-knob {
+    left: calc(100% - 22px);
+}
+
+/* Collapsed sidebar styles for dark mode toggle */
+.sidebar.collapsed .dark-mode-toggle-inner {
+    justify-content: center;
+    padding: 12px;
+}
+
+.sidebar.collapsed .dark-mode-text,
+.sidebar.collapsed .toggle-switch {
+    display: none;
+}
+
+.sidebar.collapsed .dark-mode-icon {
+    margin: 0;
 }
 
 /* SHIFT MAIN CONTENT */
 .dashboard-content {
     transition: margin-left 0.3s ease;
     margin-left: 260px;
+    min-height: calc(100vh - 70px);
 }
 
 .sidebar.collapsed ~ .dashboard-content {
@@ -79,28 +220,27 @@
 }
 </style>
  <!-- SIDEBAR -->
-       <aside class="sidebar" id="sidebar">
+<aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
         <button id="toggleBtn">☰</button>
         <h3>User Panel</h3>
     </div>
 
     <ul class="sidebar-links">
-
         <li>
             <a href="{{ url_for('user_dashboard') }}" class="sidebar-link">
                 <i class="fa-solid fa-house icon"></i>
                 <span class="text">Dashboard</span>
             </a>
         </li>
-
         
         <li>
-            <a href="{{ url_for('index') }}" class="sidebar-link">
+            <a href="{{ url_for('my_orders') }}" class="sidebar-link">
                 <i class="fa-solid fa-box icon"></i>
                 <span class="text">My Orders</span>
             </a>
         </li>
+        
         <li>
             <a href="{{ url_for('view_products') }}" class="sidebar-link">
                 <i class="fa-solid fa-box icon"></i>
@@ -121,7 +261,6 @@
                 <span class="text">Profile</span>
             </a>
         </li>
-        
 
         <li>
             <a href="{{ url_for('user_logout') }}" class="sidebar-link">
@@ -129,6 +268,20 @@
                 <span class="text">Logout</span>
             </a>
         </li>
-
     </ul>
+
+    <!-- Dark Mode Toggle - Updated Structure -->
+    <!-- <div class="dark-mode-toggle">
+        <div id="darkModeToggle" class="dark-mode-toggle-inner">
+            <div id="darkModeIcon" class="dark-mode-icon">🌙</div>
+            <div class="dark-mode-text">
+                <div>Dark Mode</div>
+                <div id="modeStatus">Enabled</div>
+            </div>
+            <div id="toggleSwitch" class="toggle-switch">
+                <div class="toggle-switch-knob"></div>
+            </div>
+        </div>
+    </div> -->
 </aside>
+<!-- <script src="{{ url_for('static', filename='assets/js/mode_toggle.js') }}"></script> -->

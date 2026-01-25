@@ -130,20 +130,24 @@
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label class="form-label">Profile Image</label>
-                    <div class="file-upload-area">
-                        <input type="file" 
-                               id="profile_image" 
-                               name="profile_image" 
-                               class="file-input" 
-                               accept="image/*"
-                               onchange="previewImage(this)">
-                        <small style="color: #64748b; margin-top: 5px; display: block;">
-                            Upload a new profile picture (optional)
-                        </small>
-                    </div>
-                </div>
+                <!-- Replace file upload section with: -->
+<div class="form-group">
+    <label class="form-label">Profile Image</label>
+    <div class="custom-file-upload">
+        <label for="profile_image" class="file-upload-button">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <span>Choose Profile Picture</span>
+        </label>
+        <input type="file" 
+               id="profile_image" 
+               name="profile_image" 
+               accept="image/*"
+               onchange="showFileName(this)">
+        <div class="file-name-display" id="fileNameDisplay">
+            No file chosen yet
+        </div>
+    </div>
+</div>
 
                 <div class="form-actions">
                     <a href="{{ url_for('user_dashboard') }}" class="btn btn-secondary" >

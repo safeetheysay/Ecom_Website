@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout | Online Biz</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/place_order.css') }}">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    {% include 'includes/user_navbar.html' %}
+
+    <div class="checkout-container">
+        <!-- Header -->
+        <div class="checkout-header">
+            <h1><i class="fas fa-shopping-cart"></i> Checkout</h1>
+            <p>Complete your purchase with secure payment</p>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="checkout-content">
+            <!-- Left Column - Order Summary -->
+            <div class="order-summary">
+                <div class="summary-header">
+                    <h2><i class="fas fa-box-open"></i> Order Summary</h2>
+                </div>
+                
+                <!-- Product Card -->
+                <div class="product-card-checkout">
+                    <div class="product-image-checkout">
+                        <img src="{{ url_for('static', filename='uploads/' ~ product.image if product.image else 'default-product.jpg') }}" 
+                             alt="{{ product.product_name }}">
+                    </div>
+                    <div class="product-details-checkout">
+                        <h3>{{ product.product_name }}</h3>
+                        <p class="product-desc">{{ product.product_desc[:100] }}...</p>
+                        <div class="price-info">
+                            <span class="product-price">Rs {{ product.price }}</span>
+                            <span class="stock-badge">
+                                <i class="fas fa-check-circle"></i> In Stock
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Details -->
+                <div class="order-details">
+                    <div class="detail-row">
+                        <span>Unit Price</span>
+                        <span>Rs {{ product.price }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Quantity</span>
+                        <div class="quantity-control">
+                            <button type="button" class="qty-btn" id="decreaseQty">-</button>
+                            <input type="number" id="quantity" name="quantity" value="1" min="1" max="99">
+                            <button type="button" class="qty-btn" id="increaseQty">+</button>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <span>Shipping</span>
+                        <span class="free-shipping">FREE <i class="fas fa-shipping-fast"></i></span>
+                    </div>
+                    <div class="detail-row total-row">
+                        <span><strong>Total Amount</strong></span>
+                        <span class="total-price" id="totalPrice">Rs {{ product.price }}</span>
+                    </div>
+                </div>
+
+                <!-- Trust Badges -->
+                <div class="trust-badges">
+                    <div class="badge-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure Payment</span>
+                    </div>
+                    <div class="badge-item">
+                        <i class="fas fa-truck"></i>
+                        <span>Free Shipping</span>
+                    </div>
+                    <div class="badge-item">
+                        <i class="fas fa-undo"></i>
+                        <span>30-Day Returns</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Checkout Form -->
+            <div class="checkout-form-section">
+                <form method="POST" action="{{ url_for('place_order', product_id=product.id) }}" class="checkout-form">
+                    <!-- Shipping Information -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-map-marker-alt"></i> Shipping Information</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fullName">Full Name *</label>
+                                <input type="text" 
+                                       id="fullName" 
+                                       name="full_name" 
+                                       value="{{ user.username if user else '' }}"
+                                       required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number *</label>
+                                <input type="tel" 
+                                       id="phone" 
+                                       name="phone" 
+                                       value="{{ user.phone if user and user.phone else '' }}"
+                                       required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" 
+                                   id="email" 
+                                   name="email" 
+                                   value="{{ user.email if user else '' }}"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">Shipping Address *</label>
+                            <textarea id="address" 
+                                      name="address" 
+                                      rows="3" 
+                                      required
+                                      placeholder="Enter complete address with postal code">{{ user.address if user and user.address else '' }}</textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="city">City *</label>
+                                <input type="text" id="city" name="city" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="zipCode">ZIP Code *</label>
+                                <input type="text" id="zipCode" name="zip_code" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-credit-card"></i> Payment Method</h3>
+                        
+                        <div class="payment-options">
+                            <label class="payment-option">
+                                <input type="radio" name="payment_method" value="credit_card" checked>
+                                <div class="payment-card">
+                                    <i class="fas fa-credit-card"></i>
+                                    <div>
+                                        <strong>Credit/Debit Card</strong>
+                                        <small>Pay with your card securely</small>
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <label class="payment-option">
+                                <input type="radio" name="payment_method" value="cod">
+                                <div class="payment-card">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <div>
+                                        <strong>Cash on Delivery</strong>
+                                        <small>Pay when you receive</small>
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <label class="payment-option">
+                                <input type="radio" name="payment_method" value="esewa">
+                                <div class="payment-card">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    <div>
+                                        <strong>eSewa</strong>
+                                        <small>Pay via eSewa wallet</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Card Details (shown when credit card selected) -->
+                        <div class="card-details" id="cardDetails">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cardNumber">Card Number</label>
+                                    <input type="text" 
+                                           id="cardNumber" 
+                                           name="card_number"
+                                           placeholder="1234 5678 9012 3456">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="expiryDate">Expiry Date</label>
+                                    <input type="text" 
+                                           id="expiryDate" 
+                                           name="expiry_date"
+                                           placeholder="MM/YY">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cvv">CVV</label>
+                                    <input type="text" 
+                                           id="cvv" 
+                                           name="cvv"
+                                           placeholder="123">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Notes -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-sticky-note"></i> Order Notes (Optional)</h3>
+                        <div class="form-group">
+                            <textarea id="notes" 
+                                      name="notes" 
+                                      rows="2"
+                                      placeholder="Special instructions for delivery..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Terms -->
+                    <div class="terms-section">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="terms" required>
+                            <span>I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a></span>
+                        </label>
+                        
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="newsletter">
+                            <span>Subscribe to our newsletter for updates</span>
+                        </label>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="form-actions">
+                        <a href="{{ url_for('view_products') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Continue Shopping
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-lock"></i> Place Order & Pay
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <!-- <script src="{{ url_for('static', filename='assets/js/place_order.js') }}"></script> -->
+    
+    <!-- Include mode toggle if needed -->
+    {% if session.get('id') %}
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+    {% endif %}
+</body>
+</html>

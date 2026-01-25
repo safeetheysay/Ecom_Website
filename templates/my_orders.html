@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Orders | Online Biz</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track and manage your orders">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- My Orders CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/my_orders.css') }}">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    {% include 'includes/user_navbar.html' %}
+    {% include 'includes/user_sidebar.html' %}
+
+    <!-- Main Orders Container -->
+    <div class="orders-container">
+    <!-- Updated Header Section -->
+<div class="orders-header">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 15px;">
+        <!-- <i class="fas fa-box-open" style="font-size: 3rem; color: var(--accent-color);"></i> -->
+        <h1 style="margin: 0;">My Orders</h1>
+        <i class="fas fa-shipping-fast" style="font-size: 3rem; color: var(--accent-color);"></i>
+    </div>
+    <p>Track, manage, and reorder your purchases all in one place</p>
+</div>
+
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <h3>Total Orders</h3>
+                <span class="value">{{ total_orders|default('0') }}</span>
+                <span class="trend">
+                    <i class="fas fa-arrow-up"></i> 12% from last month
+                </span>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Amount Spent</h3>
+                <span class="value">Rs {{ total_spent|default('0') }}</span>
+                <span class="trend">
+                    <i class="fas fa-trend-up"></i> Track your spending
+                </span>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Pending Orders</h3>
+                <span class="value">{{ pending_orders|default('0') }}</span>
+                <span class="trend">
+                    <i class="fas fa-clock"></i> Need attention
+                </span>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Delivered</h3>
+                <span class="value">{{ delivered_orders|default('0') }}</span>
+                <span class="trend">
+                    <i class="fas fa-check-circle"></i> Successfully completed
+                </span>
+            </div>
+        </div>
+
+        <!-- Orders Section -->
+        <div class="orders-section">
+            <div class="section-header">
+                <h2>Recent Orders <small class="visible-count">({{ orders|length }} orders)</small></h2>
+                <div class="filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="pending">Pending</button>
+                    <button class="filter-btn" data-filter="processing">Processing</button>
+                    <button class="filter-btn" data-filter="delivered">Delivered</button>
+                    <button class="filter-btn" data-filter="cancelled">Cancelled</button>
+                </div>
+            </div>
+
+            {% if orders and orders|length > 0 %}
+            <!-- Orders Table -->
+            <div class="orders-table-container">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Product</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr class="order-row" data-status="{{ order.status|lower|replace(' ', '-') }}">
+                            <td>
+                                <span class="order-id">
+                                    <a href="#" data-tooltip="Click to view details">#{{ order.id|default('ORD' + loop.index|string) }}</a>
+                                </span>
+                            </td>
+                            <td>
+                                <div class="product-info">
+                                    <img src="{{ url_for('static', filename='uploads/' ~ order.product_image) if order.product_image else 'https://via.placeholder.com/60x60/3b82f6/ffffff?text=PRODUCT' }}" 
+                                         alt="{{ order.product_name }}" class="product-image">
+                                    <div class="product-details">
+                                        <h4>{{ order.product_name|default('Wireless Headphones') }}</h4>
+                                        <p>Qty: {{ order.quantity|default('1') }} • Size: {{ order.size|default('Standard') }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="order-date" data-date="{{ order.order_date|default(now) }}">
+                                    {{ order.order_date|default('2024-01-15') }}
+                                </span>
+                            </td>
+                            <td>
+                                {% set status_class = {
+                                    'pending': 'status-pending',
+                                    'processing': 'status-processing',
+                                    'shipped': 'status-shipped',
+                                    'delivered': 'status-delivered',
+                                    'cancelled': 'status-cancelled'
+                                } %}
+                                <span class="status-badge {{ status_class[order.status|lower] if order.status and order.status|lower in status_class else 'status-pending' }}">
+                                    <i class="fas fa-circle"></i>
+                                    {{ order.status|default('Pending')|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="price">Rs {{ order.price|default('2999') }}</span>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <button class="action-btn view-btn" data-tooltip="View order details">
+                                        <i class="fas fa-eye"></i>
+                                        View
+                                    </button>
+                                    {% if order.status and order.status|lower not in ['delivered', 'cancelled'] %}
+                                    <button class="action-btn track-btn" data-tooltip="Track this order">
+                                        <i class="fas fa-truck-fast"></i>
+                                        Track
+                                    </button>
+                                    {% endif %}
+                                    <button class="action-btn reorder-btn" data-tooltip="Buy this again">
+                                        <i class="fas fa-rotate-left"></i>
+                                        Reorder
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button class="pagination-btn prev" disabled>
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="pagination-btn active">1</button>
+                <button class="pagination-btn">2</button>
+                <button class="pagination-btn">3</button>
+                <button class="pagination-btn next">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>No Orders Yet</h3>
+                <p>You haven't placed any orders. Start shopping to see your orders here!</p>
+                <a href="{{ url_for('view_products') }}" class="shop-btn">
+                    <i class="fas fa-shopping-bag"></i>
+                    Start Shopping
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='assets/js/my_orders.js') }}"></script>
+    
+    <!-- Include your existing mode toggle if needed -->
+    {% if session.get('id') %}
+    <script src="{{ url_for('static', filename='assets/js/mode_toggle.js') }}"></script>
+    {% endif %}
+    
+
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+    <script>
+        // Initialize search if needed
+        document.addEventListener('DOMContentLoaded', function() {
+            // You can enable search by calling:
+            // initSearch();
+            
+            // Export function for debugging
+            window.exportOrders = function() {
+                return exportOrderData();
+            };
+        });
+    </script>
+</body>
+</html>

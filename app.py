@@ -108,6 +108,57 @@ def user_login():
 
     return render_template('user_login.html')
 
+
+@app.route('/my_orders')
+@login_required
+def my_orders():
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    
+    # Get user's orders from the simple orders table
+    cursor.execute("""
+        SELECT 
+            id,
+            product_name,
+            product_desc,
+            product_price,
+            product_image,
+            quantity,
+            total_price,
+            status,
+            order_date,
+            address,
+            phone
+        FROM orders 
+        WHERE user_id = %s 
+        ORDER BY order_date DESC
+    """, (session['id'],))
+    
+    orders = cursor.fetchall()
+    
+    # Calculate stats
+    cursor.execute("""
+        SELECT 
+            COUNT(*) as total_orders,
+            SUM(total_price) as total_spent,
+            SUM(CASE WHEN status IN ('pending', 'processing') THEN 1 ELSE 0 END) as pending_orders,
+            SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) as delivered_orders
+        FROM orders 
+        WHERE user_id = %s
+    """, (session['id'],))
+    
+    stats = cursor.fetchone()
+    
+    cursor.close()
+    conn.close()
+    
+    return render_template('my_orders.html',
+                         orders=orders,
+                         total_orders=stats['total_orders'] if stats else 0,
+                         total_spent=stats['total_spent'] if stats and stats['total_spent'] else 0,
+                         pending_orders=stats['pending_orders'] if stats else 0,
+                         delivered_orders=stats['delivered_orders'] if stats else 0)
+    
 @app.route('/admin_dashboard')
 def admin_dashboard(): 
     return render_template('admin_dashboard.html')
@@ -133,6 +184,68 @@ def user_dashboard():
 
     return render_template('user_dashboard.html', user=user, cart_count=cart_count)
 
+
+@app.route('/place_order/<int:product_id>', methods=['POST'])
+@login_required
+def place_order(product_id):
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    
+    # Get product details
+    cursor.execute("SELECT * FROM products WHERE id = %s", (product_id,))
+    product = cursor.fetchone()
+    
+    if not product:
+        flash('Product not found!', 'error')
+        return redirect(url_for('view_products'))
+    
+    # Get user details
+    cursor.execute("SELECT * FROM users WHERE id = %s", (session['id'],))
+    user = cursor.fetchone()
+    
+    # Get form data
+    quantity = int(request.form.get('quantity', 1))
+    address = request.form.get('address', user.get('address', ''))
+    phone = request.form.get('phone', user.get('phone', ''))
+    
+    # Calculate total
+    total_price = product['price'] * quantity
+    
+    # Insert order
+    cursor.execute("""
+        INSERT INTO orders (
+            user_id, 
+            username,
+            product_name, 
+            product_desc, 
+            product_price,
+            product_image,
+            quantity, 
+            total_price, 
+            address, 
+            phone
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    """, (
+        session['id'],
+        session['username'],
+        product['product_name'],
+        product['product_desc'],
+        product['price'],
+        product['product_image'],
+        quantity,
+        total_price,
+        address,
+        phone
+    ))
+    
+    conn.commit()
+    cursor.close()
+    conn.close()
+    
+    flash(f'Order placed successfully! Total: Rs {total_price}', 'success')
+    return redirect(url_for('my_orders'))
+
+    
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
@@ -301,7 +414,7 @@ def update_profile():
     cursor.close()
     conn.close()
     return render_template('manage_profile.html', user=user)
-    
+
 @app.route('/cart', methods=['GET', 'POST'])
 def cart():
     cart = session.get('cart', {})
@@ -319,7 +432,7 @@ def add_to_cart(product_id):
     cursor = conn.cursor(dictionary=True)
 
     cursor.execute("""
-    SELECT id, product_name, price, product_img_name 
+    SELECT id, product_name, price, product_image 
     FROM products 
     WHERE id=%s
     """, (product_id,))
@@ -340,7 +453,7 @@ def add_to_cart(product_id):
         cart[pid] = {
             'name': product['product_name'],
             'price': float(product['price']),
-            'image': product['product_img_name'],
+            'image': product['product_image'],
             'quantity': 1
         }
 

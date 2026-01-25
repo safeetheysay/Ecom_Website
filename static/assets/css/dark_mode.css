@@ -1,0 +1,224 @@
+/* UNIVERSAL DARK MODE CSS - Apply to ALL pages */
+/* CSS Variables for both modes */
+:root {
+    /* LIGHT MODE DEFAULT COLORS */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8fafc;
+    --bg-tertiary: #f1f5f9;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-tertiary: #64748b;
+    --accent-color: #3b82f6;
+    --accent-hover: #2563eb;
+    --border-color: #e2e8f0;
+    --card-bg: #ffffff;
+    --input-bg: #ffffff;
+    --button-primary: #3b82f6;
+    --button-secondary: #e2e8f0;
+    --button-text: #ffffff;
+    --nav-bg: #020617;
+    --sidebar-bg: #020617;
+    --footer-bg: #1e293b;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --hero-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+/* DARK MODE OVERRIDES */
+.dark-mode {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #334155;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-tertiary: #94a3b8;
+    --accent-color: #60a5fa;
+    --accent-hover: #3b82f6;
+    --border-color: #475569;
+    --card-bg: #1e293b;
+    --input-bg: #334155;
+    --button-primary: #2563eb;
+    --button-secondary: #475569;
+    --button-text: #f1f5f9;
+    --nav-bg: #0f172a;
+    --sidebar-bg: #0f172a;
+    --footer-bg: #0f172a;
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --hero-gradient: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+/* ========== UNIVERSAL STYLES ========== */
+
+/* Body and base elements - IMPORTANT! */
+body {
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+    transition: background-color 0.3s ease, color 0.3s ease !important;
+}
+
+/* Text elements */
+h1, h2, h3, h4, h5, h6, p, span, label, .text, .title, .subtitle, .heading, .desc {
+    color: var(--text-primary) !important;
+}
+
+small, .small-text, .caption, .helper-text {
+    color: var(--text-tertiary) !important;
+}
+
+/* Links */
+a:not(.btn, .button, .nav-link, .sidebar-link) {
+    color: var(--accent-color) !important;
+}
+
+/* Containers and sections */
+.container, .wrapper, .content, .section, .main, .page, .dashboard-wrapper, .dashboard-content {
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Cards and boxes */
+.card, .product-card, .stat-card, .review-card, .feature-card, .profile-card, .box, .panel {
+    background-color: var(--card-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Forms and inputs */
+.form-control, .form-input, input[type="text"], input[type="email"], input[type="password"], 
+input[type="number"], textarea, select, .input-field, .search-input {
+    background-color: var(--input-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.form-control:focus, .form-input:focus, input:focus, textarea:focus, select:focus {
+    border-color: var(--accent-color) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+}
+
+/* Buttons */
+.btn:not(.btn-primary), .button:not(.primary), .secondary-btn, .learn-btn, .add-btn, .cart-btn {
+    background-color: var(--button-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.btn-primary, .primary-btn, .buy-btn, .add-to-cart, .cta-btn, .submit-btn {
+    background-color: var(--button-primary) !important;
+    color: var(--button-text) !important;
+}
+
+/* Navigation */
+.navbar, .top-nav, header, .header {
+    background-color: var(--nav-bg) !important;
+}
+
+.nav-link, .nav-item, .navbar a {
+    color: var(--text-primary) !important;
+}
+
+/* Sidebar */
+.sidebar {
+    background-color: var(--sidebar-bg) !important;
+}
+
+.sidebar a, .sidebar-link {
+    color: var(--text-primary) !important;
+}
+
+/* Footer */
+footer, .footer {
+    background-color: var(--footer-bg) !important;
+    color: var(--text-secondary) !important;
+}
+
+/* Tables */
+table, .table {
+    background-color: var(--card-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+th, td {
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Alerts and messages */
+.alert, .message, .notification, .flash-message {
+    background-color: var(--card-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Product specific */
+.products-grid, .gallery-grid, .features-grid {
+    background-color: var(--bg-primary) !important;
+}
+
+.product-card .product-info, .product-card .price, .product-card .desc {
+    color: var(--text-primary) !important;
+}
+
+/* Dashboard specific */
+.stats-grid, .dashboard-header, .welcome-text {
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Profile specific */
+.update-form-container, .profile-form, .settings-container {
+    background-color: var(--card-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Hero sections */
+.hero, .cta-section, .banner {
+    background: var(--hero-gradient) !important;
+    color: var(--text-primary) !important;
+}
+
+/* ========== FORCE OVERRIDE STYLES ========== */
+/* These will override any inline styles or other CSS */
+
+/* Force background colors */
+body.dark-mode {
+    background: #0f172a !important;
+}
+
+body.dark-mode .dashboard-content,
+body.dark-mode .products-grid,
+body.dark-mode .main-content,
+body.dark-mode .page-content {
+    background: #0f172a !important;
+    color: #f1f5f9 !important;
+}
+
+body.dark-mode .product-card,
+body.dark-mode .card,
+body.dark-mode .stat-card {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode p,
+body.dark-mode .product-info h3,
+body.dark-mode .product-info .desc,
+body.dark-mode .product-info .price {
+    color: #f1f5f9 !important;
+}
+
+body.dark-mode .btn:not(.btn-primary) {
+    background: #475569 !important;
+    color: #f1f5f9 !important;
+    border-color: #64748b !important;
+}
+
+/* Debug - Remove this after testing */
+.debug-border {
+    border: 2px solid red !important;
+}
