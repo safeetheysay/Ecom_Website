@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Update Profile | Online Biz</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    
+    <!-- Profile Update CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/manage_profile.css') }}">
+</head>
+<body>
+
+    
+    {% include 'includes/user_navbar.html' %}
+    {% include 'includes/user_sidebar.html' %}
+
+    <!-- Main Content -->
+    <div class="profile-update-container">
+        <!-- Header -->
+        <div class="update-header">
+            <h1>Update Your Profile</h1>
+            <p>Keep your information up to date</p>
+        </div>
+
+        <!-- Profile Image Section -->
+        <div class="profile-image-section">
+            <div class="profile-image-container">
+                <img 
+                    src="{{ url_for('static', filename='uploads/' ~ (user.profile_image if user and user.profile_image else 'default-avatar.png')) }}" 
+                    alt="Profile Image" 
+                    class="profile-image"
+                    id="profileImagePreview"
+                >
+                <div class="image-overlay" onclick="document.getElementById('profile_image').click()">
+                    <i class="fas fa-camera"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="update-form-container">
+            <!-- Alert Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category in ['success', 'error'] else 'info' }}">
+                            {% if category == 'success' %}
+                                <i class="fas fa-check-circle"></i>
+                            {% elif category == 'error' %}
+                                <i class="fas fa-exclamation-circle"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle"></i>
+                            {% endif %}
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Form Tabs -->
+            <div class="form-tabs">
+                <button class="tab-btn active" onclick="switchTab('profile')">
+                    <i class="fas fa-user"></i> Profile Info
+                </button>
+                <button class="tab-btn" onclick="switchTab('security')">
+                    <i class="fas fa-lock"></i> Security
+                </button>
+            </div>
+
+            <!-- Profile Info Tab -->
+            <form id="profileForm" class="tab-content active" method="POST" action="{{ url_for('update_profile') }}" enctype="multipart/form-data">
+                <input type="hidden" name="form_type" value="profile">
+                
+                <div class="form-group">
+                    <label class="form-label" for="username">Username <span>*</span></label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" 
+                               id="username" 
+                               name="username" 
+                               class="form-input" 
+                               value="{{ user.username if user and user.username else '' }}" 
+                               required
+                               placeholder="Enter your username">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address <span>*</span></label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" 
+                               id="email" 
+                               name="email" 
+                               class="form-input" 
+                               value="{{ user.email if user and user.email else '' }}" 
+                               required
+                               placeholder="your.email@example.com">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="address">Address</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <input type="text" 
+                                   id="address" 
+                                   name="address" 
+                                   class="form-input" 
+                                   value="{{ user.address if user and user.address else '' }}" 
+                                   placeholder="Your address">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Phone Number</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-phone"></i>
+                            <input type="text" 
+                                   id="phone" 
+                                   name="phone" 
+                                   class="form-input" 
+                                   value="{{ user.phone if user and user.phone else '' }}" 
+                                   placeholder="Your phone number">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Profile Image</label>
+                    <div class="file-upload-area">
+                        <input type="file" 
+                               id="profile_image" 
+                               name="profile_image" 
+                               class="file-input" 
+                               accept="image/*"
+                               onchange="previewImage(this)">
+                        <small style="color: #64748b; margin-top: 5px; display: block;">
+                            Upload a new profile picture (optional)
+                        </small>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('user_dashboard') }}" class="btn btn-secondary" >
+                        <i class="fas fa-arrow-left"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Update Profile
+                    </button>
+                </div>
+            </form>
+
+            <!-- Security Tab -->
+            <form id="securityForm" class="tab-content" method="POST" action="{{ url_for('update_profile') }}">
+                <input type="hidden" name="form_type" value="security">
+                
+                <div class="form-group">
+                    <label class="form-label" for="current_password">Current Password <span>*</span></label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" 
+                               id="current_password" 
+                               name="current_password" 
+                               class="form-input" 
+                               required
+                               placeholder="Enter your current password">
+                        <button type="button" class="password-toggle" onclick="togglePassword('current_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="new_password">New Password <span>*</span></label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" 
+                               id="new_password" 
+                               name="new_password" 
+                               class="form-input" 
+                               required
+                               placeholder="Enter new password">
+                        <button type="button" class="password-toggle" onclick="togglePassword('new_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <small style="color: #64748b; display: block; margin-top: 5px;">
+                        Password must be at least 6 characters long
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">Confirm New Password <span>*</span></label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" 
+                               id="confirm_password" 
+                               name="confirm_password" 
+                               class="form-input" 
+                               required
+                               placeholder="Confirm your new password">
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirm_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="switchTab('profile')">
+                        <i class="fas fa-arrow-left"></i> Back to Profile
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-key"></i> Change Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+</body>
+</html>

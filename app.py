@@ -3,8 +3,7 @@ from datetime import datetime
 import mysql.connector
 from werkzeug.utils import secure_filename
 import os
-
-
+from functools import wraps
 
 
 
@@ -29,6 +28,14 @@ app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
 
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'id' not in session:
+            flash('Please login first!', 'error')
+            return redirect(url_for('user_login'))
+        return f(*args, **kwargs)
+    return decorated_function
 
 @app.route('/')
 def index():
@@ -186,8 +193,115 @@ def register():
         return redirect(url_for('user_login'))
 
     return render_template('register.html')
-
-
+@app.route('/update_profile', methods=['GET', 'POST'])
+@login_required
+def update_profile():
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    
+    # Get current user info
+    cursor.execute("SELECT * FROM users WHERE id = %s", (session['id'],))
+    user = cursor.fetchone()
+    
+    if request.method == 'POST':
+        form_type = request.form.get('form_type')
+        
+        if form_type == 'profile':
+            # Update profile information
+            username = request.form.get('username')
+            email = request.form.get('email')
+            address = request.form.get('address')
+            phone = request.form.get('phone')
+            
+            # Check if username already exists (excluding current user)
+            cursor.execute("SELECT id FROM users WHERE username = %s AND id != %s", 
+                         (username, session['id']))
+            if cursor.fetchone():
+                flash('Username already exists! Please choose another one.', 'error')
+                cursor.close()
+                conn.close()
+                return redirect(url_for('update_profile'))
+            
+            # Check if email already exists (excluding current user)
+            cursor.execute("SELECT id FROM users WHERE email = %s AND id != %s", 
+                         (email, session['id']))
+            if cursor.fetchone():
+                flash('Email already exists! Please use another email.', 'error')
+                cursor.close()
+                conn.close()
+                return redirect(url_for('update_profile'))
+            
+            # Handle profile image upload
+            profile_image = user['profile_image']  # Keep old image by default
+            image_file = request.files.get('profile_image')
+            
+            if image_file and allowed_file(image_file.filename):
+                filename = secure_filename(image_file.filename)
+                upload_folder = os.path.join(app.root_path, 'static', 'uploads')
+                os.makedirs(upload_folder, exist_ok=True)
+                
+                # Delete old image if exists
+                if user['profile_image'] and user['profile_image'] != 'default-avatar.png':
+                    old_image_path = os.path.join(upload_folder, user['profile_image'])
+                    if os.path.exists(old_image_path):
+                        os.remove(old_image_path)
+                
+                # Save new image
+                image_file.save(os.path.join(upload_folder, filename))
+                profile_image = filename
+            
+            # Update user in database
+            cursor.execute("""
+                UPDATE users 
+                SET username = %s, email = %s, address = %s, phone = %s, profile_image = %s 
+                WHERE id = %s
+            """, (username, email, address, phone, profile_image, session['id']))
+            
+            conn.commit()
+            flash('Profile updated successfully!', 'success')
+            
+            # Update session username if changed
+            if username != session.get('username'):
+                session['username'] = username
+        
+        elif form_type == 'security':
+            # Update password
+            current_password = request.form.get('current_password')
+            new_password = request.form.get('new_password')
+            confirm_password = request.form.get('confirm_password')
+            
+            # Verify current password matches
+            if user['password'] != current_password:  # Note: In production, use hashed passwords!
+                flash('Current password is incorrect!', 'error')
+                cursor.close()
+                conn.close()
+                return redirect(url_for('update_profile'))
+            
+            # Verify new passwords match
+            if new_password != confirm_password:
+                flash('New passwords do not match!', 'error')
+                cursor.close()
+                conn.close()
+                return redirect(url_for('update_profile'))
+            
+            # Update password
+            cursor.execute("""
+                UPDATE users 
+                SET password = %s 
+                WHERE id = %s
+            """, (new_password, session['id']))  # Note: Hash password in production!
+            
+            conn.commit()
+            flash('Password updated successfully!', 'success')
+        
+        cursor.close()
+        conn.close()
+        return redirect(url_for('update_profile'))
+    
+    cursor.close()
+    conn.close()
+    return render_template('manage_profile.html', user=user)
+    
 @app.route('/cart', methods=['GET', 'POST'])
 def cart():
     cart = session.get('cart', {})
