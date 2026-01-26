@@ -42,7 +42,8 @@
                     <div class="profile-container">
                         <span class="user-status"></span>
                         <img 
-                            src="{{ url_for('static', filename='uploads/' ~ (user.profile_image if user and user.profile_image else 'default-avatar.png')) }}" 
+                            src="{{ url_for('static', filename='uploads/' ~ user.profile_image) if user and user.profile_image else url_for('static', filename='assets/images/default-avatar.png') }}"
+
                             alt="Profile Image" 
                             class="profile-img"
                             onclick="openProfileModal()"

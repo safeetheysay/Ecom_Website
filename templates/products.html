@@ -31,7 +31,9 @@
         <div class="products-grid">
             {% for product in products %}
             <div class="product-card">
-                <img src="#">
+
+                <img src="{{ url_for('static', filename='assets/uploads/products/' ~ product.product_image) if product.product_image else url_for('static', filename='assets/images/default-product.png') }}"
+                     alt="{{ product.product_name }}">
 
                 <div class="product-info">
                     <h3>{{ product.product_name }}</h3>

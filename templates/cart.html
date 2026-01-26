@@ -39,31 +39,42 @@
                                 <th>Price</th>
                                 <th>Quantity</th>
                                 <th>Total</th>
-                                <th>Remove</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for pid, item in cart.items() %}
                             <tr>
-                                <td><img src="{{ url_for('static', filename='products/' ~ item.image) }}" alt="{{ item.name }}"></td>
-                                <td>{{ item.name }}</td>
-                                <td>${{ '%.2f'|format(item.price) }}</td>
-                                <td class="quantity-controls">
-                                    <form action="#" method="POST" style="display:inline;">
-                                        <button name="action" value="decrease">-</button>
-                                    </form>
-                                    {{ item.quantity }}
-                                    <form action="#" method="POST" style="display:inline;">
-                                        <button name="action" value="increase">+</button>
-                                    </form>
-                                </td>
-                                <td>${{ '%.2f'|format(item.price * item.quantity) }}</td>
                                 <td>
+                                    {% if item.image and item.image != 'None' and item.image != '' %}
+                                        <img src="{{ url_for('static', filename='assets/uploads/products/' ~ item.image) }}" 
+                                             alt="{{ item.name }}"
+                                             style="width: 80px; height: 80px; object-fit: cover;">
+                                    {% else %}
+                                        <img src="{{ url_for('static', filename='assets/images/default-product.png') }}"
+                                             alt="{{ item.name }}"
+                                             style="width: 80px; height: 80px; object-fit: cover;">
+                                    {% endif %}
+                                </td>
+                                
+                                <td>{{ item.name }}</td>
+                                <td>Rs {{ '%.2f'|format(item.price) }}</td>
+                                <td class="quantity-controls">
+                                    {{ item.quantity }}
+                                </td>
+                                <td>Rs {{ '%.2f'|format(item.price * item.quantity) }}</td>
+                                <td style="display: flex; flex-direction: column; gap: 5px;">
+                                    <!-- Checkout button for THIS product -->
+                                    <a href="{{ url_for('checkout', product_id=pid) }}" 
+                                       class="checkout-btn-small">
+                                        <i class="fa-solid fa-credit-card"></i> Checkout
+                                    </a>
+                                    
+                                    <!-- Remove button -->
                                     <form action="{{ url_for('remove_from_cart', product_id=pid)}}" method="POST">
-                                        <button type="submit" class="remove-btn"><i class="fa-solid fa-trash"></i></button>
-                                    </form>
-                                    <form action="{{ url_for('place_order', product_id=pid)}}" method="POST">
-                                        <button type="submit" class="remove-btn"><i class="fa-solid fa-arrow-right"></i></button>
+                                        <button type="submit" class="remove-btn">
+                                            <i class="fa-solid fa-trash"></i> Remove
+                                        </button>
                                     </form>
                                 </td>
                             </tr>
@@ -72,12 +83,8 @@
                     </table>
 
                     <div class="total-container">
-                        {% set total = 0 %}
-                        {% for pid, item in cart.items() %}
-                            {% set total = total + (item.price * item.quantity) %}
-                        {% endfor %}
-                        <p>Total: ${{ '%.2f'|format(total) }}</p>
-                        <a href="#" class="checkout-btn">Proceed to Checkout</a>
+                        
+                        <p>Total: Rs {{ '%.2f'|format(total) }}</p>
                     </div>
 
                 {% else %}

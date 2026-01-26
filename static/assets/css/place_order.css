@@ -1,5 +1,19 @@
-/* Place Order / Checkout Page Styles */
+/* Place Order / Checkout Page Styles - Dark Theme */
 :root {
+    /* Dark Mode Default */
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --accent-color: #60a5fa;
+    --accent-hover: #3b82f6;
+    --success-color: #34d399;
+    --border-color: #475569;
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    --hover-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.light-mode {
     /* Light Mode */
     --bg-primary: #f8fafc;
     --bg-secondary: #ffffff;
@@ -8,23 +22,9 @@
     --accent-color: #3b82f6;
     --accent-hover: #2563eb;
     --success-color: #10b981;
-    --border-color: #e2e8f0;
+    --border-color: #cbd5e1;
     --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     --hover-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
-}
-
-.dark-mode {
-    /* Dark Mode */
-    --bg-primary: #0f172a;
-    --bg-secondary: #1e293b;
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --accent-color: #60a5fa;
-    --accent-hover: #3b82f6;
-    --success-color: #34d399;
-    --border-color: #334155;
-    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-    --hover-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 * {
@@ -95,6 +95,7 @@ body {
     height: fit-content;
     position: sticky;
     top: 100px;
+    border: 1px solid var(--border-color);
 }
 
 .summary-header {
@@ -120,7 +121,7 @@ body {
     background: var(--bg-primary);
     border-radius: 16px;
     margin-bottom: 25px;
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--border-color);
 }
 
 .product-image-checkout {
@@ -129,6 +130,7 @@ body {
     border-radius: 12px;
     overflow: hidden;
     flex-shrink: 0;
+    border: 2px solid var(--border-color);
 }
 
 .product-image-checkout img {
@@ -177,6 +179,7 @@ body {
     display: flex;
     align-items: center;
     gap: 5px;
+    border: 1px solid var(--success-color);
 }
 
 /* Order Details */
@@ -185,7 +188,7 @@ body {
     padding: 20px;
     background: var(--bg-primary);
     border-radius: 16px;
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--border-color);
 }
 
 .detail-row {
@@ -226,6 +229,10 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 5px;
+    background: var(--bg-primary);
 }
 
 .qty-btn {
@@ -246,7 +253,8 @@ body {
 
 .qty-btn:hover {
     border-color: var(--accent-color);
-    color: var(--accent-color);
+    background: var(--accent-color);
+    color: white;
     transform: scale(1.1);
 }
 
@@ -254,12 +262,12 @@ body {
     width: 60px;
     height: 36px;
     text-align: center;
-    border: 2px solid var(--border-color);
+    border: none;
     border-radius: 10px;
-    background: var(--bg-secondary);
+    background: transparent;
     color: var(--text-primary);
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.1rem;
+    font-weight: 700;
 }
 
 /* Trust Badges */
@@ -275,7 +283,7 @@ body {
     padding: 15px;
     border-radius: 12px;
     text-align: center;
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--border-color);
     transition: all 0.3s ease;
 }
 
@@ -303,6 +311,7 @@ body {
     border-radius: 20px;
     padding: 30px;
     box-shadow: var(--card-shadow);
+    border: 1px solid var(--border-color);
 }
 
 .form-section {
@@ -318,18 +327,21 @@ body {
 }
 
 .form-section h3 {
-    font-size: 1.2rem;
-    font-weight: 700;
+    font-size: 1.3rem;
+    font-weight: 800;
     color: var(--text-primary);
-    margin-bottom: 20px;
+    margin-bottom: 25px;
     display: flex;
     align-items: center;
     gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent-color);
 }
 
 /* Form Styles */
 .form-group {
-    margin-bottom: 20px;
+    margin-bottom: 25px;
+    position: relative;
 }
 
 .form-row {
@@ -347,13 +359,16 @@ body {
 
 label {
     display: block;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-primary);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
 }
 
-label span {
+.required::after {
+    content: ' *';
     color: #ef4444;
 }
 
@@ -366,22 +381,59 @@ input, textarea, select {
     color: var(--text-primary);
     background: var(--bg-primary);
     transition: all 0.3s ease;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 input:focus, textarea:focus, select:focus {
     outline: none;
     border-color: var(--accent-color);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    box-shadow: 
+        0 0 0 3px rgba(59, 130, 246, 0.1),
+        inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    background: var(--bg-primary);
+}
+
+input:hover, textarea:hover, select:hover {
+    border-color: var(--accent-color);
 }
 
 input::placeholder, textarea::placeholder {
     color: var(--text-secondary);
+    opacity: 0.7;
 }
 
 textarea {
     resize: vertical;
-    min-height: 80px;
+    min-height: 100px;
     font-family: inherit;
+    line-height: 1.5;
+}
+
+/* Input with icons */
+.input-with-icon {
+    position: relative;
+    margin-top: auto;
+}
+
+.input-with-icon i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    z-index: 2;
+}
+
+.input-with-icon input {
+    padding-left: 45px;
+}
+
+/* Field descriptions */
+.field-description {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    font-style: italic;
 }
 
 /* Payment Options */
@@ -403,7 +455,7 @@ textarea {
     display: flex;
     align-items: center;
     gap: 15px;
-    padding: 18px;
+    padding: 20px;
     border: 2px solid var(--border-color);
     border-radius: 12px;
     background: var(--bg-primary);
@@ -432,16 +484,18 @@ textarea {
 
 .payment-option input[type="radio"]:checked + .payment-card {
     border-color: var(--accent-color);
-    background: rgba(59, 130, 246, 0.05);
+    background: rgba(59, 130, 246, 0.1);
+    box-shadow: 0 0 0 2px var(--accent-color);
 }
 
 /* Card Details */
 .card-details {
     margin-top: 20px;
-    padding: 20px;
+    padding: 25px;
     background: var(--bg-primary);
     border-radius: 12px;
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--border-color);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
 /* Terms */
@@ -450,6 +504,7 @@ textarea {
     padding: 20px;
     background: var(--bg-primary);
     border-radius: 12px;
+    border: 2px solid var(--border-color);
 }
 
 .checkbox-label {

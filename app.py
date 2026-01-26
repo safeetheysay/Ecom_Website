@@ -1,12 +1,11 @@
 from flask import  Flask, render_template, redirect, url_for, flash, request, session, current_app
 from datetime import datetime
 import mysql.connector
+from mysql.connector import Error 
 from werkzeug.utils import secure_filename
 import os
+import time
 from functools import wraps
-
-
-
 
 app = Flask(__name__)
 app.secret_key = 'secret123'
@@ -130,7 +129,7 @@ def my_orders():
             address,
             phone
         FROM orders 
-        WHERE user_id = %s 
+        WHERE id = %s 
         ORDER BY order_date DESC
     """, (session['id'],))
     
@@ -143,8 +142,8 @@ def my_orders():
             SUM(total_price) as total_spent,
             SUM(CASE WHEN status IN ('pending', 'processing') THEN 1 ELSE 0 END) as pending_orders,
             SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) as delivered_orders
-        FROM orders 
-        WHERE user_id = %s
+        FROM orders
+        WHERE id = %s
     """, (session['id'],))
     
     stats = cursor.fetchone()
@@ -184,6 +183,31 @@ def user_dashboard():
 
     return render_template('user_dashboard.html', user=user, cart_count=cart_count)
 
+@app.route('/checkout/<int:product_id>', methods=['GET', 'POST'])
+@login_required
+def checkout(product_id):
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+    SELECT * FROM products WHERE id=%s 
+    """, (product_id, ))
+    product = cursor.fetchone()
+
+    if not product:
+        flash('⚠️ Product Not Found!','error')
+        return redirect(url_for('view_products'))
+    
+    cursor.execute("""
+    SELECT * FROM users WHERE id=%s
+    """, (session['id'], ))
+    user = cursor.fetchone()
+
+    cursor.close()
+    conn.close()
+
+    return render_template('place_order.html', product=product, user=user)
 
 @app.route('/place_order/<int:product_id>', methods=['POST'])
 @login_required
@@ -214,7 +238,7 @@ def place_order(product_id):
     # Insert order
     cursor.execute("""
         INSERT INTO orders (
-            user_id, 
+            id, 
             username,
             product_name, 
             product_desc, 
@@ -417,8 +441,14 @@ def update_profile():
 
 @app.route('/cart', methods=['GET', 'POST'])
 def cart():
+
     cart = session.get('cart', {})
     cart_count = get_cart_count()
+
+    total = 0
+    for item in cart.values():
+        total += item['price'] * item['quantity']
+
     total = sum(item['price'] * item['quantity'] for item in cart.values())
     return render_template('cart.html', cart=cart, total=total, cart_count=cart_count)
 
@@ -443,7 +473,7 @@ def add_to_cart(product_id):
 
     if not product:
         flash("❌ Product Not Found!")
-        return redirect(url_for('user_dashboard'))
+        return redirect(url_for('view_products'))
 
     pid = str(product['id'])
 
@@ -459,7 +489,7 @@ def add_to_cart(product_id):
 
     session['cart'] = cart
     flash("✅ Item Added to Cart!")
-    return redirect(url_for('user_dashboard'))
+    return redirect(url_for('view_products'))
 
 @app.route('/remove-from-cart/<int:product_id>', methods=['POST'])
 def remove_from_cart(product_id):
@@ -475,7 +505,7 @@ def remove_from_cart(product_id):
         flash('Item removed from cart', 'success')
 
     return redirect(url_for('cart'))
- 
+
 @app.route('/admin_add_products', methods=['GET', 'POST'])
 def admin_add_product():
     if 'Admin_id' not in session:
@@ -483,52 +513,65 @@ def admin_add_product():
         return redirect(url_for('admin_login'))
     
     if request.method == 'POST':
-        
+        # Get all form data including product_code
+        pcode = request.form['product_code'].strip()
         pname = request.form['product_name']
         pdesc = request.form['product_desc']
         price = request.form['price']
         ptype = request.form['type']
         squantity = request.form.get('s_quantity', 0)
         
+        # Validate product_code is not empty
+        if not pcode:
+            flash("❌ Product Code is required!")
+            return redirect(url_for('admin_add_product'))
         
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        # Check if product_code already exists
+        cursor.execute("SELECT id FROM products WHERE product_code = %s", (pcode,))
+        if cursor.fetchone():
+            flash(f"❌ Product Code '{pcode}' already exists! Use a different code.")
+            cursor.close()
+            conn.close()
+            return redirect(url_for('admin_add_product'))
+        
+        # Handle image upload
         product_image = None
         if 'product_image' in request.files:
             file = request.files['product_image']
             if file and file.filename != '' and allowed_file(file.filename):
-                
                 filename = secure_filename(file.filename)
-                unique_filename = f"{int(time.time())}_{filename}"
+                unique_filename = f"{datetime.now().strftime('%Y%m%d%H%M%S')}_{filename}"
                 
-                
-                os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-                
-                
-                file_path = os.path.join(UPLOAD_FOLDER, unique_filename)
+                os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+                file_path = os.path.join(app.config['UPLOAD_FOLDER'], unique_filename)
                 file.save(file_path)
-                
                 product_image = unique_filename
         
-        conn = get_db_connection()
-        cursor = conn.cursor(dictionary=True)
-
+        # Insert with product_code
         try:
             if product_image:
                 cursor.execute("""
-                    INSERT INTO products (product_name, product_desc, price, type, s_quantity, product_image) 
-                    VALUES (%s, %s, %s, %s, %s, %s)
-                """, (pname, pdesc, price, ptype, squantity, product_image))
+                    INSERT INTO products (product_code, product_name, product_desc, price, type, s_quantity, product_image) 
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """, (pcode, pname, pdesc, price, ptype, squantity, product_image))
             else:
                 cursor.execute("""
-                    INSERT INTO products (product_name, product_desc, price, type, s_quantity) 
-                    VALUES (%s, %s, %s, %s, %s)
-                """, (pname, pdesc, price, ptype, squantity))
+                    INSERT INTO products (product_code, product_name, product_desc, price, type, s_quantity) 
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                """, (pcode, pname, pdesc, price, ptype, squantity))
             
             conn.commit()
             flash("✅ Product Added Successfully!")
             return redirect(url_for('admin_dashboard'))
             
-        except Exception as e:
-            flash(f"⚠️ Error adding product: {str(e)}")
+        except mysql.connector.Error as err:
+            if err.errno == 1062:  # Duplicate entry error
+                flash(f"❌ Product Code '{pcode}' already exists in database!")
+            else:
+                flash(f"⚠️ Database Error: {str(err)}")
             return redirect(url_for('admin_add_product'))
             
         finally:

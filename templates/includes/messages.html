@@ -1,11 +1,11 @@
 <style>
-
-/* Flash Messages */
+/* Flash Messages - Responsive */
 .flash-container {
     position: fixed;
-    top: 120px;
-    right: 20px;
-    width: auto;
+    top: 80px;
+    right: 50%;
+    transform: translateX(50%);
+    width: 90%;
     max-width: 320px;
     z-index: 9999;
     display: flex;
@@ -24,6 +24,9 @@
     opacity: 0;
     transform: translateY(-20px);
     animation: slideIn 0.5s forwards, fadeOut 0.5s 3s forwards;
+    text-align: center;
+    word-wrap: break-word;
+    word-break: break-word;
 }
 
 .flash-message.success {
@@ -36,6 +39,108 @@
 
 .flash-message.warning {
     background: linear-gradient(135deg, #f59e0b, #fbbf24);
+}
+
+/* Animation Keyframes */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* Tablet and Desktop */
+@media (min-width: 768px) {
+    .flash-container {
+        top: 100px;
+        right: 20px;
+        transform: none;
+        width: auto;
+    }
+    
+    .flash-message {
+        text-align: left;
+        padding: 16px 24px;
+        font-size: 1rem;
+    }
+}
+
+/* Large Desktop */
+@media (min-width: 1200px) {
+    .flash-container {
+        top: 120px;
+        right: 30px;
+        max-width: 350px;
+    }
+}
+
+/* Small Mobile Devices */
+@media (max-width: 480px) {
+    .flash-container {
+        top: 70px;
+        width: 95%;
+        max-width: 280px;
+    }
+    
+    .flash-message {
+        padding: 12px 16px;
+        font-size: 0.9rem;
+        border-radius: 10px;
+    }
+}
+
+/* Extra Small Devices */
+@media (max-width: 360px) {
+    .flash-container {
+        top: 60px;
+        max-width: 250px;
+    }
+    
+    .flash-message {
+        padding: 10px 14px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Fix for very tall messages */
+.flash-message {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+/* Scrollbar styling for long messages */
+.flash-message::-webkit-scrollbar {
+    width: 4px;
+}
+
+.flash-message::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+}
+
+.flash-message::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+}
+
+/* Make sure flash messages don't interfere with other elements */
+.flash-message * {
+    margin: 0;
+    line-height: 1.4;
 }
 </style>
 {% with messages = get_flashed_messages() %}

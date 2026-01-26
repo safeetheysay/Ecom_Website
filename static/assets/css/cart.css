@@ -303,3 +303,58 @@ td img {
         text-align: center;
     }
 }
+.checkout-btn-small {
+    background: #10b981;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: background 0.2s;
+    min-width: 80px;
+    text-align: center;
+    height: 28px;
+}
+
+.checkout-btn-small:hover {
+    background: #059669;
+    color: white;
+}
+
+.remove-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: background 0.2s;
+    min-width: 80px;
+    height: 28px;
+}
+
+.remove-btn:hover {
+    background: #dc2626;
+}
+
+/* Make table actions column buttons stack */
+td:last-child {
+    text-align: center;
+}
+
+td:last-child .checkout-btn-small,
+td:last-child .remove-btn {
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+}

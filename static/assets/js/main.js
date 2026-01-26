@@ -525,3 +525,74 @@ function autoFillUserInfo() {
     // This would be populated from your backend data
     console.log('Auto-fill user info if available');
 }
+
+
+
+// Simple quantity and price calculator
+    document.addEventListener('DOMContentLoaded', function() {
+        const quantityInput = document.getElementById('quantity');
+        const decreaseBtn = document.getElementById('decreaseQty');
+        const increaseBtn = document.getElementById('increaseQty');
+        const totalPriceElement = document.getElementById('totalPrice');
+        const unitPrice = parseFloat("{{ product.price }}") || 0;
+        
+        // Update total price
+        function updateTotalPrice() {
+            const quantity = parseInt(quantityInput.value) || 1;
+            const total = unitPrice * quantity;
+            totalPriceElement.textContent = `Rs ${total.toFixed(2)}`;
+        }
+        
+        // Decrease quantity
+        if (decreaseBtn) {
+            decreaseBtn.addEventListener('click', function() {
+                let currentValue = parseInt(quantityInput.value) || 1;
+                if (currentValue > 1) {
+                    quantityInput.value = currentValue - 1;
+                    updateTotalPrice();
+                }
+            });
+        }
+        
+        // Increase quantity
+        if (increaseBtn) {
+            increaseBtn.addEventListener('click', function() {
+                let currentValue = parseInt(quantityInput.value) || 1;
+                quantityInput.value = currentValue + 1;
+                updateTotalPrice();
+            });
+        }
+        
+        // Input change
+        quantityInput.addEventListener('input', function() {
+            let value = parseInt(this.value);
+            if (isNaN(value) || value < 1) {
+                this.value = 1;
+            }
+            if (value > 99) {
+                this.value = 99;
+            }
+            updateTotalPrice();
+        });
+        
+        // Payment method toggle
+        const paymentOptions = document.querySelectorAll('input[name="payment_method"]');
+        const cardDetails = document.getElementById('cardDetails');
+        
+        function toggleCardDetails() {
+            const selectedMethod = document.querySelector('input[name="payment_method"]:checked');
+            if (selectedMethod && selectedMethod.value === 'credit_card') {
+                cardDetails.style.display = 'block';
+            } else {
+                cardDetails.style.display = 'none';
+            }
+        }
+        
+        paymentOptions.forEach(option => {
+            option.addEventListener('change', toggleCardDetails);
+        });
+        
+        // Initial calls
+        updateTotalPrice();
+        toggleCardDetails();
+    });

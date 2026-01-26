@@ -20,6 +20,7 @@
 
     <!-- NAVBAR -->
     {% include 'includes/user_navbar.html' %}
+    {% include 'includes/user_sidebar.html' %}
 
     <div class="checkout-container">
         <!-- Header -->
@@ -39,7 +40,7 @@
                 <!-- Product Card -->
                 <div class="product-card-checkout">
                     <div class="product-image-checkout">
-                        <img src="{{ url_for('static', filename='uploads/' ~ product.image if product.image else 'default-product.jpg') }}" 
+                       <img src="{{ url_for('static', filename='assets/uploads/products/' ~ product.product_image) if product.product_image else url_for('static', filename='assets/images/default-product.jpg') }}">
                              alt="{{ product.product_name }}">
                     </div>
                     <div class="product-details-checkout">
@@ -79,7 +80,7 @@
                 </div>
 
                 <!-- Trust Badges -->
-                <div class="trust-badges">
+                <!-- <div class="trust-badges">
                     <div class="badge-item">
                         <i class="fas fa-shield-alt"></i>
                         <span>Secure Payment</span>
@@ -92,7 +93,7 @@
                         <i class="fas fa-undo"></i>
                         <span>30-Day Returns</span>
                     </div>
-                </div>
+                </div> -->
             </div>
 
             <!-- Right Column - Checkout Form -->
@@ -104,34 +105,41 @@
                         
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="fullName">Full Name *</label>
+                                <label for="fullName" class="required">Full Name</label>
                                 <input type="text" 
                                        id="fullName" 
                                        name="full_name" 
                                        value="{{ user.username if user else '' }}"
-                                       required>
+                                       required
+                                       placeholder="Enter your full name">
+                                <small class="field-description">As it appears on your ID</small>
                             </div>
-                            <div class="form-group">
-                                <label for="phone">Phone Number *</label>
+                            <div class="form-group input-with-icon">
+                                <label for="phone" class="required">Phone Number</label>
+                                <i class="fas fa-phone"></i>
                                 <input type="tel" 
                                        id="phone" 
                                        name="phone" 
                                        value="{{ user.phone if user and user.phone else '' }}"
-                                       required>
+                                       required
+                                       placeholder="+977 98XXXXXXX">
+                                <small class="field-description">We'll call if there's delivery issue</small>
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="email">Email Address *</label>
+                        <div class="form-group input-with-icon">
+                            <label for="email" class="required">Email Address</label>
+                            <i class="fas fa-envelope"></i>
                             <input type="email" 
                                    id="email" 
                                    name="email" 
                                    value="{{ user.email if user else '' }}"
-                                   required>
+                                   required
+                                   placeholder="your.email@example.com">
                         </div>
 
                         <div class="form-group">
-                            <label for="address">Shipping Address *</label>
+                            <label for="address" class="required">Shipping Address</label>
                             <textarea id="address" 
                                       name="address" 
                                       rows="3" 
@@ -141,12 +149,20 @@
 
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="city">City *</label>
-                                <input type="text" id="city" name="city" required>
+                                <label for="city" class="required">City</label>
+                                <input type="text" 
+                                       id="city" 
+                                       name="city" 
+                                       required
+                                       placeholder="Kathmandu">
                             </div>
                             <div class="form-group">
-                                <label for="zipCode">ZIP Code *</label>
-                                <input type="text" id="zipCode" name="zip_code" required>
+                                <label for="zipCode" class="required">ZIP Code</label>
+                                <input type="text" 
+                                       id="zipCode" 
+                                       name="zip_code" 
+                                       required
+                                       placeholder="44600">
                             </div>
                         </div>
                     </div>
@@ -178,7 +194,7 @@
                                 </div>
                             </label>
                             
-                            <label class="payment-option">
+                            <!-- <label class="payment-option">
                                 <input type="radio" name="payment_method" value="esewa">
                                 <div class="payment-card">
                                     <i class="fas fa-mobile-alt"></i>
@@ -187,7 +203,7 @@
                                         <small>Pay via eSewa wallet</small>
                                     </div>
                                 </div>
-                            </label>
+                            </label> -->
                         </div>
 
                         <!-- Card Details (shown when credit card selected) -->
@@ -259,11 +275,8 @@
     </div>
 
     <!-- JavaScript -->
-    <!-- <script src="{{ url_for('static', filename='assets/js/place_order.js') }}"></script> -->
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}">
     
-    <!-- Include mode toggle if needed -->
-    {% if session.get('id') %}
-    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
-    {% endif %}
+    </script>
 </body>
 </html>
