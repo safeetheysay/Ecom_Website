@@ -158,7 +158,66 @@ def my_orders():
     
 @app.route('/admin_dashboard')
 def admin_dashboard(): 
-    return render_template('admin_dashboard.html')
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+    SELECT * FROM users 
+    """)
+    users = cursor.fetchall()
+    total_users = len(users)
+
+    cursor.execute("""
+    SELECT * FROM ORDERS WHERE status='pending' 
+    """)
+    pending_orders = cursor.fetchall()
+
+    cursor.execute("""
+    SELECT * FROM ORDERS WHERE status='delivered' 
+    """)
+    delivered_orders = cursor.fetchall()
+    
+    cursor.execute("""
+    SELECT * FROM ORDERS WHERE status='processing' 
+    """)
+    processing_orders = cursor.fetchall()
+    
+    cursor.execute("""
+    SELECT * FROM ORDERS WHERE status='dispatched' 
+    """)
+    dispatched_orders = cursor.fetchall()
+    
+    return render_template('admin_dashboard.html', users=users , pending_orders=pending_orders, processing_orders=processing_orders, dispatched_orders=dispatched_orders, delivered_orders=delivered_orders, total_users=total_users )
+    
+
+@app.route('/admin_approve_order/<int:id>', methods=['GET', 'POST'])
+def admin_approve_order(id):
+    if 'Admin_ID' not in session:
+        flash("❌ Please Login as Admin First!")
+        return redirect(url_for('admin_login'))
+
+    if request.method == 'POST':
+        
+        try:
+            conn = get_db_connection()
+            cursor = conn.cursor(dictionary=True)
+
+            cursor.execute("""
+            UPDATE orders SET status = 'processing' WHERE id=%s AND status = 'pending'
+            """, (id, ))
+            conn.commit()
+
+            flash("✅ Order moved to processing!")
+            return redirect(url_for('Admin_Manage_Orders'))
+            
+        except Exception as e:
+            print("An Error Ocurred!", e)
+            flash("⚠️ An Error Occured While Processing Request!")
+            return redirect(url_for('Admin_Manage_Orders'))
+
+    return redirect(url_for('Admin_Manage_Orders'))
+    
 
 @app.route('/user_dashboard')
 def user_dashboard():
@@ -626,7 +685,7 @@ def admin_delete_users(id):
         cursor = conn.cursor(dictionary=True)
 
         cursor.execute("""
-        DELETE * FROM users WHERE id=%s
+        DELETE FROM users WHERE id=%s
         """, (id,))
 
         conn.commit()

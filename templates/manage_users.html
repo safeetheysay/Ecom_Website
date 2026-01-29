@@ -29,7 +29,7 @@
         <div class="users-list">
             {% for user in users %}
             <div class="user-card">
-                <img src="https://via.placeholder.com/100x100?text=Avatar" alt="User Avatar">
+                <img src="{{ url_for('static', filename='uploads/' ~ user.profile_image) if user.profile_image else url_for('static', filename='assets/images/default-avatar.png')}}" alt="User Avatar">
 
                 <div class="user-info">
                     <h3>{{ user.username }}</h3>
