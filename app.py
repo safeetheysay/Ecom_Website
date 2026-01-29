@@ -114,7 +114,6 @@ def my_orders():
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
     
-    # Get user's orders from the simple orders table
     cursor.execute("""
         SELECT 
             id,
@@ -135,7 +134,6 @@ def my_orders():
     
     orders = cursor.fetchall()
     
-    # Calculate stats
     cursor.execute("""
         SELECT 
             COUNT(*) as total_orders,
@@ -223,19 +221,15 @@ def place_order(product_id):
         flash('Product not found!', 'error')
         return redirect(url_for('view_products'))
     
-    # Get user details
     cursor.execute("SELECT * FROM users WHERE id = %s", (session['id'],))
     user = cursor.fetchone()
     
-    # Get form data
     quantity = int(request.form.get('quantity', 1))
     address = request.form.get('address', user.get('address', ''))
     phone = request.form.get('phone', user.get('phone', ''))
     
-    # Calculate total
     total_price = product['price'] * quantity
     
-    # Insert order
     cursor.execute("""
         INSERT INTO orders (
             id, 
