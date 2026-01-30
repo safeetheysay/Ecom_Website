@@ -138,10 +138,12 @@
                             </td>
                             <td>
                                 <div class="actions">
+                                    <form action="{{ url_for('view_order', id=order.id) }}" method="POST" style="display: inline;">
                                     <button class="action-btn view-btn" data-tooltip="View order details">
                                         <i class="fas fa-eye"></i>
                                         View
                                     </button>
+                                    </form>
                                     {% if order.status and order.status|lower not in ['delivered', 'cancelled'] %}
                                     <button class="action-btn track-btn" data-tooltip="Track this order">
                                         <i class="fas fa-truck-fast"></i>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details | Online Biz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/view_order.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {% include 'includes/messages.html' %}
+</head>
+<body>
+    {% include 'includes/user_sidebar.html' %}
+    {% include 'includes/user_navbar.html' %}
+
+    <!-- Main Content -->
+    <main class="order-details-container">
+        <!-- Back Button -->
+        <div class="back-section">
+            <a href="{{ url_for('my_orders') }}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Orders
+            </a>
+            <div class="order-header">
+                <h1><i class="fas fa-receipt"></i> Order Details</h1>
+                <p>Order ID: <span class="order-id-highlight">#{{ order.id if order else 'N/A' }}</span></p>
+            </div>
+        </div>
+
+        <!-- Order Status Timeline -->
+        <div class="status-timeline">
+            <div class="timeline-step {% if order and order.status in ['pending', 'processing', 'dispatched', 'delivered'] %}completed{% endif %}">
+                <div class="step-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <span class="step-label">Order Placed</span>
+                <span class="step-date">{{ order.order_date.strftime('%d %b') if order and order.order_date else 'N/A' }}</span>
+            </div>
+            
+            <div class="timeline-step {% if order and order.status in ['processing', 'dispatched', 'delivered'] %}completed{% endif %}">
+                <div class="step-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <span class="step-label">Processing</span>
+                <span class="step-date">{% if order and order.status in ['processing', 'dispatched', 'delivered'] %}Processing{% endif %}</span>
+            </div>
+            
+            <div class="timeline-step {% if order and order.status in ['dispatched', 'delivered'] %}completed{% endif %}">
+                <div class="step-icon">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <span class="step-label">Dispatched</span>
+                <span class="step-date">{% if order and order.status in ['dispatched', 'delivered'] %}On the way{% endif %}</span>
+            </div>
+            
+            <div class="timeline-step {% if order and order.status == 'delivered' %}completed{% endif %}">
+                <div class="step-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <span class="step-label">Delivered</span>
+                <span class="step-date">{% if order and order.status == 'delivered' %}Delivered{% endif %}</span>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <!-- Left Column - Order Info -->
+            <div class="left-column">
+                <!-- Order Summary Card -->
+                <div class="order-summary-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-box-open"></i> Order Summary</h3>
+                        <span class="status-badge status-{{ order.status if order else 'pending' }}">
+                            {{ order.status|title if order else 'Pending' }}
+                        </span>
+                    </div>
+                    
+                    <div class="order-items">
+                        <div class="order-item">
+                            {% if order and order.product_image %}
+                            <img src="{{ url_for('static', filename='assets/uploads/products/' + order.product_image) }}" 
+                                 alt="{{ order.product_name if order else 'Product' }}" class="item-image">
+                            {% else %}
+                            <img src="{{ url_for('static', filename='assets/images/default-product.png') }}" 
+                                 alt="Product" class="item-image">
+                            {% endif %}
+                            <div class="item-details">
+                                <h4>{{ order.product_name if order else 'Product Name' }}</h4>
+                                <p>{{ order.product_desc[:100] if order and order.product_desc else 'Product description' }}{% if order and order.product_desc|length > 100 %}...{% endif %}</p>
+                                <div class="item-meta">
+                                    <span>Qty: {{ order.quantity if order else 1 }}</span>
+                                    <span>Price: Rs {{ order.product_price if order else '0.00' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="price-breakdown">
+                        <div class="price-row">
+                            <span>Subtotal</span>
+                            <span>Rs {{ order.product_price * order.quantity if order else '0.00' }}</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Shipping</span>
+                            <span>Rs 0.00</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Tax</span>
+                            <span>Rs 0.00</span>
+                        </div>
+                        <div class="price-row total">
+                            <span>Total Amount</span>
+                            <span class="total-price">Rs {{ order.total_price if order else '0.00' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Address Card -->
+                <div class="address-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-map-marker-alt"></i> Shipping Address</h3>
+                        <button class="edit-btn"><i class="fas fa-edit"></i></button>
+                    </div>
+                    <div class="address-details">
+                        <p><strong>{{ order.username if order else 'Customer Name' }}</strong></p>
+                        <p>{{ order.address if order else 'Shipping address not specified' }}</p>
+                        <p><i class="fas fa-phone"></i> {{ order.phone if order else 'Phone not provided' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Actions & Timeline -->
+            <div class="right-column">
+                <!-- Order Actions Card -->
+                <div class="actions-card">
+                    <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                    <div class="action-buttons">
+                        {% if order and order.status != 'delivered' and order.status != 'cancelled' %}
+                        <button class="action-btn track-btn">
+                            <i class="fas fa-truck-fast"></i> Track Order
+                        </button>
+                        {% endif %}
+                        
+                        <button class="action-btn support-btn">
+                            <i class="fas fa-headset"></i> Contact Support
+                        </button>
+                        
+                        {% if order and order.status == 'delivered' %}
+                        <button class="action-btn review-btn">
+                            <i class="fas fa-star"></i> Write Review
+                        </button>
+                        <button class="action-btn return-btn">
+                            <i class="fas fa-undo"></i> Return Item
+                        </button>
+                        {% endif %}
+                        
+                        <button class="action-btn reorder-btn">
+                            <i class="fas fa-rotate-left"></i> Reorder
+                        </button>
+                        
+                        {% if order and order.status == 'pending' %}
+                        <button class="action-btn cancel-btn">
+                            <i class="fas fa-times"></i> Cancel Order
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Order Timeline Card -->
+                <div class="timeline-card">
+                    <h3><i class="fas fa-history"></i> Order Timeline</h3>
+                    <div class="timeline">
+                        <div class="timeline-item active">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <h4>Order Placed</h4>
+                                <p>Your order has been confirmed</p>
+                                <span class="timeline-date">{{ order.order_date.strftime('%d %b %Y, %I:%M %p') if order and order.order_date else 'Just now' }}</span>
+                            </div>
+                        </div>
+                        
+                        {% if order and order.status in ['processing', 'dispatched', 'delivered'] %}
+                        <div class="timeline-item active">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <h4>Order Confirmed</h4>
+                                <p>We're preparing your order</p>
+                                <span class="timeline-date">{{ (order.order_date + timedelta(hours=1)).strftime('%d %b %Y, %I:%M %p') if order and order.order_date else 'Soon' }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if order and order.status in ['dispatched', 'delivered'] %}
+                        <div class="timeline-item active">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <h4>Shipped</h4>
+                                <p>Your order is on the way</p>
+                                <span class="timeline-date">Estimated: {{ (order.order_date + timedelta(days=2)).strftime('%d %b %Y') if order and order.order_date else 'Tomorrow' }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if order and order.status == 'delivered' %}
+                        <div class="timeline-item active">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <h4>Delivered</h4>
+                                <p>Your order has been delivered</p>
+                                <span class="timeline-date">{{ (order.order_date + timedelta(days=3)).strftime('%d %b %Y') if order and order.order_date else 'Today' }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Help Card -->
+                <div class="help-card">
+                    <h3><i class="fas fa-question-circle"></i> Need Help?</h3>
+                    <p>Having issues with your order? We're here to help!</p>
+                    <div class="help-options">
+                        <button class="help-btn">
+                            <i class="fas fa-comment-dots"></i> Live Chat
+                        </button>
+                        <button class="help-btn">
+                            <i class="fas fa-phone"></i> Call Support
+                        </button>
+                        <button class="help-btn">
+                            <i class="fas fa-envelope"></i> Email Us
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        <div class="related-products">
+            <h3><i class="fas fa-fire"></i> You Might Also Like</h3>
+            <div class="products-grid">
+                <!-- This would be populated with actual related products -->
+                <div class="related-product">
+                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=150" alt="Product">
+                    <h4>Wireless Earbuds</h4>
+                    <p>Rs 2,999</p>
+                    <button class="quick-view">Quick View</button>
+                </div>
+                <div class="related-product">
+                    <img src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w-150" alt="Product">
+                    <h4>Smart Watch</h4>
+                    <p>Rs 5,499</p>
+                    <button class="quick-view">Quick View</button>
+                </div>
+                <div class="related-product">
+                    <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=150" alt="Product">
+                    <h4>Water Bottle</h4>
+                    <p>Rs 899</p>
+                    <button class="quick-view">Quick View</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='assets/js/view_order.js') }}"></script>
+</body>
+</html>

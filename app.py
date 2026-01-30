@@ -194,6 +194,22 @@ def admin_dispatch_order(id):
 
     return redirect(url_for('Admin_Manage_Orders'))
 
+@app.route('/view_order/<int:id>', methods=['GET', 'POST'])
+def view_order(id):
+    if 'id' or 'Admin_id' not in session:
+        flash('⚠️ Please Login to View Order Details.')
+        return redirect(url_for('user_login'))
+    
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT * FROM orders 
+        WHERE id = %s AND user_id = %s
+    """, (order_id, session['id']))
+
+    return render_template('view_order.html', order=order)
+
 @app.route('/admin_deliver_order/<int:id>', methods=['GET', 'POST'])
 def admin_deliver_order(id):
     if 'Admin_id' not in session:
@@ -215,6 +231,10 @@ def admin_deliver_order(id):
 
 @app.route('/admin_dashboard')
 def admin_dashboard(): 
+
+    if 'Admin_id' not in session:
+        flash("⚠️ Please Login as Admin First!")
+        return redirect(url_for('admin_login'))
 
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
