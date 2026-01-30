@@ -128,7 +128,7 @@ def my_orders():
             address,
             phone
         FROM orders 
-        WHERE id = %s 
+        WHERE user_id = %s 
         ORDER BY order_date DESC
     """, (session['id'],))
     
@@ -141,7 +141,7 @@ def my_orders():
             SUM(CASE WHEN status IN ('pending', 'processing') THEN 1 ELSE 0 END) as pending_orders,
             SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) as delivered_orders
         FROM orders
-        WHERE id = %s
+        WHERE user_id = %s
     """, (session['id'],))
     
     stats = cursor.fetchone()
@@ -156,6 +156,63 @@ def my_orders():
                          pending_orders=stats['pending_orders'] if stats else 0,
                          delivered_orders=stats['delivered_orders'] if stats else 0)
     
+@app.route('/admin_reject_order<int:id>', methods=['GET', 'POST'])
+def admin_reject_order(id):
+    if 'Admin_id' not in session:
+        flash("⚠️ Please Login as Admin!")
+        return redirect(url_for('admin_login'))
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+    DELETE FROM orders WHERE id=%s 
+    """, (id,))
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    return redirect(url_for('Admin_Manage_Orders'))
+
+@app.route('/admin_dispatch_order/<int:id>', methods=['GET', 'POST'])
+def admin_dispatch_order(id):
+    if 'Admin_id' not in session:
+        flash("⚠️ Please Login as Admin!")
+        return redirect(url_for('admin_login'))
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+    UPDATE orders SET status='dispatched' WHERE id=%s 
+    """, (id,))
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    return redirect(url_for('Admin_Manage_Orders'))
+
+@app.route('/admin_deliver_order/<int:id>', methods=['GET', 'POST'])
+def admin_deliver_order(id):
+    if 'Admin_id' not in session:
+        flash("⚠️ Please Login as Admin!")
+        return redirect(url_for('admin_login'))
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+    UPDATE orders SET status='delivered' WHERE id=%s 
+    """, (id,))
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    return redirect(url_for('Admin_Manage_Orders'))
+
 @app.route('/admin_dashboard')
 def admin_dashboard(): 
 
@@ -189,11 +246,27 @@ def admin_dashboard():
     dispatched_orders = cursor.fetchall()
     
     return render_template('admin_dashboard.html', users=users , pending_orders=pending_orders, processing_orders=processing_orders, dispatched_orders=dispatched_orders, delivered_orders=delivered_orders, total_users=total_users )
-    
+
+@app.route('/admin_manage_orders', methods=['GET', 'POST'])
+def Admin_Manage_Orders():
+    if 'Admin_id' not in session:
+        flash("⚠️ Please Login as Admin First!")
+        return redirect('admin_login')
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+    SELECT * FROM orders 
+    """)
+    orders = cursor.fetchall()
+
+    return render_template('manage_orders.html', orders=orders)
+
 
 @app.route('/admin_approve_order/<int:id>', methods=['GET', 'POST'])
 def admin_approve_order(id):
-    if 'Admin_ID' not in session:
+    if 'Admin_id' not in session:
         flash("❌ Please Login as Admin First!")
         return redirect(url_for('admin_login'))
 
@@ -272,7 +345,6 @@ def place_order(product_id):
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
     
-    # Get product details
     cursor.execute("SELECT * FROM products WHERE id = %s", (product_id,))
     product = cursor.fetchone()
     
@@ -291,15 +363,15 @@ def place_order(product_id):
     
     cursor.execute("""
         INSERT INTO orders (
-            id, 
+            user_id,
             username,
-            product_name, 
-            product_desc, 
+            product_name,
+            product_desc,
             product_price,
             product_image,
-            quantity, 
-            total_price, 
-            address, 
+            quantity,
+            total_price,
+            address,
             phone
         ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
     """, (

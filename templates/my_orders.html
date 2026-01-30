@@ -107,7 +107,7 @@
                             </td>
                             <td>
                                 <div class="product-info">
-                                    <img src="{{ url_for('static', filename='uploads/' ~ order.product_image) if order.product_image else 'https://via.placeholder.com/60x60/3b82f6/ffffff?text=PRODUCT' }}" 
+                                    <img src="{{ url_for('static', filename='assets/uploads/products/' ~ order.product_image) if order.product_image else url_for('static', filename='assets/images/default-product.png') }}"
                                          alt="{{ order.product_name }}" class="product-image">
                                     <div class="product-details">
                                         <h4>{{ order.product_name|default('Wireless Headphones') }}</h4>

@@ -109,33 +109,7 @@ body {
     transform: scale(1.15);
 }
 
-/* CART */
-.cart-icon {
-    position: relative;
-    color: #e5e5e5;
-    text-decoration: none;
-    font-size: 1.2rem;
-    transition: transform 0.2s ease, color 0.2s ease;
-}
 
-.cart-icon:hover {
-    color: #ff6b35;
-    transform: scale(1.15);
-}
-
-.cart-count {
-    background: #ef4444;
-    color: #fff;
-    font-size: 0.7rem;
-    padding: 2px 6px;
-    border-radius: 50%;
-    position: absolute;
-    top: -8px;
-    right: -10px;
-    min-width: 18px;
-    text-align: center;
-    font-weight: bold;
-}
 </style>
 
 <!-- NAVBAR (your existing vibe, reused) -->
@@ -149,8 +123,6 @@ body {
 
         <div class="nav-icons">
             <span>🔍</span>
-            <a href="{{ url_for('cart') }}" class="cart-icon">
-                🛒 <span class="cart-count">{{ cart_count or 0 }}</span>
-            </a>
+            
         </div>
     </nav>

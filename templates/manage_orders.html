@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Orders | Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/manage_orders.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {% include 'includes/messages.html' %}
+</head>
+<body>
+    {% include 'includes/admin_sidebar.html' %}
+    {% include 'includes/admin_navbar.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <h1><i class="fas fa-shopping-cart"></i> Order Management</h1>
+            <p class="subtitle">Manage and track all customer orders from one place</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-clock"></i>
+                <h3>Pending</h3>
+                <div class="count">{{ orders|selectattr('status', 'equalto', 'pending')|list|length }}</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-cog"></i>
+                <h3>Processing</h3>
+                <div class="count">{{ orders|selectattr('status', 'equalto', 'processing')|list|length }}</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-shipping-fast"></i>
+                <h3>Dispatched</h3>
+                <div class="count">{{ orders|selectattr('status', 'equalto', 'dispatched')|list|length }}</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-check-circle"></i>
+                <h3>Delivered</h3>
+                <div class="count">{{ orders|selectattr('status', 'equalto', 'delivered')|list|length }}</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Total Orders</h3>
+                <div class="count">{{ orders|length }}</div>
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="orders-container">
+            <div class="orders-header">
+                <h2><i class="fas fa-list"></i> All Orders ({{ orders|length }})</h2>
+                <div class="search-filter">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search orders...">
+                    </div>
+                    <button class="filter-btn" id="filterBtn">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                </div>
+            </div>
+
+            {% if orders %}
+            <div class="orders-table-container">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>
+                                <strong>{{ order.username }}</strong><br>
+                                <small>ID: {{ order.user_id if order.user_id else 'N/A' }}</small>
+                            </td>
+                            <td class="product-cell">
+                                {% if order.product_image %}
+                                <img src="{{ url_for('static', filename='assets/uploads/products/' + order.product_image) }}" 
+                                     alt="{{ order.product_name }}" class="product-image">
+                                {% else %}
+                                <img src="{{ url_for('static', filename='assets/images/default-product.png') }}" 
+                                     alt="No Image" class="product-image">
+                                {% endif %}
+                                <div>
+                                    <strong>{{ order.product_name }}</strong><br>
+                                    <small>Rs {{ order.product_price }}</small>
+                                </div>
+                            </td>
+                            <td>{{ order.quantity }}</td>
+                            <td><strong>Rs {{ order.total_price }}</strong></td>
+                            <td>
+                                <span class="status-badge status-{{ order.status }}">
+                                    {{ order.status|title }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if order.order_date %}
+                                {{ order.order_date.strftime('%d %b, %Y') }}<br>
+                                <small>{{ order.order_date.strftime('%I:%M %p') }}</small>
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <!-- View Button -->
+                                    <button class="action-btn btn-view" onclick="viewOrder({{ order.id }})">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    
+                                    <!-- Status Specific Buttons -->
+                                    {% if order.status == 'pending' %}
+                                    <form action="{{ url_for('admin_approve_order', id=order.id) }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="action-btn btn-approve">
+                                            <i class="fas fa-check"></i> Approve
+                                        </button>
+                                    </form>
+                                   <form action="{{ url_for('admin_reject_order', id=order.id) }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="action-btn btn-reject">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    </form>
+                                    
+                                    {% elif order.status == 'processing' %}
+                                    <form action="{{ url_for('admin_dispatch_order', id=order.id) }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="action-btn btn-dispatch">
+                                            <i class="fas fa-shipping-fast"></i> Dispatched
+                                        </button>
+                                    </form>
+                                    <form action="{{ url_for('admin_deliver_order', id=order.id) }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="action-btn btn-deliver">
+                                            <i class="fas fa-check-circle"></i> Delivered
+                                        </button>
+                                    </form>
+                                    
+                                    {% elif order.status == 'dispatched' %}
+                                    <form action="{{ url_for('admin_deliver_order', id=order.id) }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="action-btn btn-deliver">
+                                            <i class="fas fa-check-circle"></i> Delivered
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="no-orders">
+                <i class="fas fa-box-open"></i>
+                <h3>No Orders Found</h3>
+                <p>There are no orders in the system yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='assets/js/manage_orders.js') }}"></script>
+</body>
+</html>
