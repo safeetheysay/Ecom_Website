@@ -878,66 +878,13 @@ def admin_delete_users(id):
         print("Error Deleting User:", e)
         flash("⚠️ An error occurred while deleting the user!")
         return redirect(url_for('admin_view_users'))
- 
-@app.route('/admin/search_orders', methods=['GET'])
-def admin_search_orders():
-    if 'Admin_id' not in session:
-        flash('Admin access required', 'error')
-        return redirect(url_for('Admin_login'))
-    
-    search_query = request.args.get('q', '').strip()
-    
-    if not search_query:
-        flash('Please enter a search term', 'warning')
-        return redirect(url_for('Admin_Manage_Orders'))
-    
-    try:
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        
-        # Search across multiple fields for admin
-        cursor.execute('''
-            SELECT o.*, p.name as product_name, p.description as product_desc, 
-                   p.image as product_image, p.price as product_price,
-                   u.name as username, u.email, u.address, u.phone
-            FROM orders o
-            JOIN products p ON o.product_id = p.id
-            JOIN users u ON o.user_id = u.id
-            WHERE o.id LIKE ? OR 
-                  p.name LIKE ? OR 
-                  o.status LIKE ? OR 
-                  u.name LIKE ? OR 
-                  u.email LIKE ? OR 
-                  u.phone LIKE ? OR
-                  u.address LIKE ?
-            ORDER BY o.order_date DESC
-        ''', (
-            f'%{search_query}%',
-            f'%{search_query}%',
-            f'%{search_query}%',
-            f'%{search_query}%',
-            f'%{search_query}%',
-            f'%{search_query}%',
-            f'%{search_query}%'
-        ))
-        
-        orders = cursor.fetchall()
-        conn.close()
-        
-        return render_template('admin_manage_orders.html', 
-                             orders=orders, 
-                             search_query=search_query,
-                             search_results=True)
-        
-    except Exception as e:
-        flash(f'Error searching orders: {str(e)}', 'error')
-        return redirect(url_for('Admin_Manage_Orders'))
+
 
 @app.route('/search_orders', methods=['GET'])
 def search_orders():
     if 'id' not in session:
         flash('Please login first', 'error')
-        return redirect(url_for('login'))
+        return redirect(url_for('user_login'))
     
     search_query = request.args.get('q', '').strip()
     
@@ -948,26 +895,34 @@ def search_orders():
     user_id = session['id']
     
     try:
-        # Search in orders table for the logged-in user
         conn = get_db_connection()
-        cursor = conn.cursor()
+        cursor = conn.cursor(dictionary=True)
         
-        # Search by order ID, product name, or status
+        # SIMPLER: Just search in orders table (where you store all the data)
         cursor.execute('''
-            SELECT o.*, p.name as product_name, p.description as product_desc, 
-                   p.image as product_image, p.price as product_price,
-                   u.name as username, u.address, u.phone
-            FROM orders o
-            JOIN products p ON o.product_id = p.id
-            JOIN users u ON o.user_id = u.id
-            WHERE o.user_id = ? AND 
-                  (o.id LIKE ? OR 
-                   p.name LIKE ? OR 
-                   o.status LIKE ? OR 
-                   u.name LIKE ?)
-            ORDER BY o.order_date DESC
+            SELECT 
+                id,
+                product_name,
+                product_desc,
+                product_price,
+                product_image,
+                quantity,
+                total_price,
+                status,
+                order_date,
+                address,
+                phone
+            FROM orders 
+            WHERE user_id = %s AND 
+                  (id LIKE %s OR 
+                   product_name LIKE %s OR 
+                   status LIKE %s OR 
+                   address LIKE %s OR
+                   phone LIKE %s)
+            ORDER BY order_date DESC
         ''', (
             user_id,
+            f'%{search_query}%',
             f'%{search_query}%',
             f'%{search_query}%',
             f'%{search_query}%',
@@ -977,14 +932,95 @@ def search_orders():
         orders = cursor.fetchall()
         conn.close()
         
+        # Get stats
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute("""
+            SELECT 
+                COUNT(*) as total_orders,
+                SUM(total_price) as total_spent,
+                SUM(CASE WHEN status IN ('pending', 'processing') THEN 1 ELSE 0 END) as pending_orders,
+                SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) as delivered_orders
+            FROM orders
+            WHERE user_id = %s
+        """, (user_id,))
+        stats = cursor.fetchone()
+        conn.close()
+        
         return render_template('my_orders.html', 
+                             orders=orders, 
+                             search_query=search_query,
+                             search_results=True,
+                             total_orders=stats['total_orders'] if stats else 0,
+                             total_spent=stats['total_spent'] if stats and stats['total_spent'] else 0,
+                             pending_orders=stats['pending_orders'] if stats else 0,
+                             delivered_orders=stats['delivered_orders'] if stats else 0)
+        
+    except Exception as e:
+        flash(f'Error searching orders: {str(e)}', 'error')
+        return redirect(url_for('my_orders'))
+
+
+@app.route('/admin/search_orders', methods=['GET'])
+def admin_search_orders():
+    if 'Admin_id' not in session:
+        flash('Admin access required', 'error')
+        return redirect(url_for('admin_login'))
+    
+    search_query = request.args.get('q', '').strip()
+    
+    if not search_query:
+        flash('Please enter a search term', 'warning')
+        return redirect(url_for('Admin_Manage_Orders'))
+    
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        # SIMPLER: Search in orders table only
+        cursor.execute('''
+            SELECT 
+                id,
+                product_name,
+                product_desc,
+                product_price,
+                product_image,
+                quantity,
+                total_price,
+                status,
+                order_date,
+                address,
+                phone,
+                username,
+                user_id
+            FROM orders 
+            WHERE id LIKE %s OR 
+                  product_name LIKE %s OR 
+                  status LIKE %s OR 
+                  username LIKE %s OR 
+                  address LIKE %s OR
+                  phone LIKE %s
+            ORDER BY order_date DESC
+        ''', (
+            f'%{search_query}%',
+            f'%{search_query}%',
+            f'%{search_query}%',
+            f'%{search_query}%',
+            f'%{search_query}%',
+            f'%{search_query}%'
+        ))
+        
+        orders = cursor.fetchall()
+        conn.close()
+        
+        return render_template('manage_orders.html', 
                              orders=orders, 
                              search_query=search_query,
                              search_results=True)
         
     except Exception as e:
         flash(f'Error searching orders: {str(e)}', 'error')
-        return redirect(url_for('my_orders'))
+        return redirect(url_for('Admin_Manage_Orders'))
 
 
 @app.route('/admin_logout', methods=['GET', 'POST'])

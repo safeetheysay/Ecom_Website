@@ -97,16 +97,66 @@ body {
     align-items: center;
 }
 
-.nav-icons span {
-    font-size: 1.2rem;
-    color: #e5e5e5;
-    cursor: pointer;
-    transition: transform 0.2s ease, color 0.2s ease;
+/* USER SEARCH FORM */
+.search-form {
+    position: relative;
+    display: flex;
+    align-items: center;
 }
 
-.nav-icons span:hover {
-    color: #ff6b35;
-    transform: scale(1.15);
+/* Search input - ALWAYS VISIBLE BUT SMALL */
+.search-input {
+    width: 200px;
+    padding: 10px 40px 10px 15px;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 14px;
+    border-radius: 25px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(6px);
+}
+
+.search-input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.search-input:focus {
+    outline: none;
+    width: 280px;
+    border-color: rgba(255, 107, 53, 0.8);
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+}
+
+/* USER SEARCH BUTTON */
+.search-btn {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff6b35, #3b82f6);
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 10px rgba(255, 107, 53, 0.3);
+}
+
+.search-btn:hover {
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+}
+
+.search-btn:active {
+    transform: translateY(-50%) scale(0.95);
 }
 
 /* CART */
@@ -136,19 +186,46 @@ body {
     text-align: center;
     font-weight: bold;
 }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .search-input {
+        width: 150px;
+    }
+    
+    .search-input:focus {
+        width: 180px;
+    }
+}
 </style>
 
-<!-- NAVBAR HTML -->
+<!-- USER NAVBAR HTML -->
 <nav class="top-nav">
     <a href="/user_dashboard" class="logo">Online Biz</a>
 
     <ul class="nav-links">
         <li><a href="{{ url_for('user_dashboard') }}">Home</a></li>
-        <li><a href="#">Products</a></li>
+        <li><a href="{{ url_for('view_products') }}">Products</a></li>
     </ul>
 
     <div class="nav-icons">
-        <span>🔍</span>
+        <!-- USER SEARCH FORM -->
+        <form class="search-form" 
+              action="{{ url_for('search_orders') }}" 
+              method="get">
+            <input type="text" 
+                   name="q" 
+                   class="search-input" 
+                   placeholder="Search my orders..."
+                   value="{{ request.args.get('q', '') }}"
+                   autocomplete="off">
+            
+            <button type="submit" class="search-btn">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+        
+        <!-- CART -->
         <a href="{{ url_for('cart') }}" class="cart-icon">
             🛒 <span class="cart-count">{{ cart_count or 0 }}</span>
         </a>
