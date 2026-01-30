@@ -6,6 +6,7 @@ from werkzeug.utils import secure_filename
 import os
 import time
 from functools import wraps
+from datetime import timedelta
 
 app = Flask(__name__)
 app.secret_key = 'secret123'
@@ -193,23 +194,34 @@ def admin_dispatch_order(id):
     conn.close()
 
     return redirect(url_for('Admin_Manage_Orders'))
-
 @app.route('/view_order/<int:id>', methods=['GET', 'POST'])
 def view_order(id):
-    if 'id' or 'Admin_id' not in session:
+    # FIXED: Check if either user or admin is logged in
+    if 'id' not in session and 'Admin_id' not in session:
         flash('⚠️ Please Login to View Order Details.')
         return redirect(url_for('user_login'))
     
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute("""
-        SELECT * FROM orders 
-        WHERE id = %s AND user_id = %s
-    """, (order_id, session['id']))
+    # Check if admin (can view any order) or user (only their own)
+    if 'Admin_id' in session:
+        # Admin can view any order
+        cursor.execute("SELECT * FROM orders WHERE id = %s", (id,))
+    else:
+        # User can only view their own orders
+        cursor.execute("SELECT * FROM orders WHERE id = %s AND user_id = %s", (id, session['id']))
+    
+    order = cursor.fetchone()  # FIXED: Actually fetch the result
+    
+    cursor.close()
+    conn.close()
+
+    if not order:
+        flash('Order not found or you do not have permission to view it!', 'error')
+        return redirect(url_for('my_orders'))
 
     return render_template('view_order.html', order=order)
-
 @app.route('/admin_deliver_order/<int:id>', methods=['GET', 'POST'])
 def admin_deliver_order(id):
     if 'Admin_id' not in session:
@@ -231,7 +243,6 @@ def admin_deliver_order(id):
 
 @app.route('/admin_dashboard')
 def admin_dashboard(): 
-
     if 'Admin_id' not in session:
         flash("⚠️ Please Login as Admin First!")
         return redirect(url_for('admin_login'))
@@ -244,6 +255,13 @@ def admin_dashboard():
     """)
     users = cursor.fetchall()
     total_users = len(users)
+
+    cursor.execute("""
+    SELECT * FROM ORDERS WHERE status!='rejected'
+    """)
+    ords = cursor.fetchall()
+    total_orders = len(ords)
+
 
     cursor.execute("""
     SELECT * FROM ORDERS WHERE status='pending' 
@@ -264,8 +282,22 @@ def admin_dashboard():
     SELECT * FROM ORDERS WHERE status='dispatched' 
     """)
     dispatched_orders = cursor.fetchall()
+
+    cursor.execute("""
+    SELECT * FROM products 
+    """)
+    prods = cursor.fetchall()
+    total_products = len(prods)
     
-    return render_template('admin_dashboard.html', users=users , pending_orders=pending_orders, processing_orders=processing_orders, dispatched_orders=dispatched_orders, delivered_orders=delivered_orders, total_users=total_users )
+    return render_template('admin_dashboard.html', 
+                            users=users , 
+                            pending_orders=pending_orders, 
+                            processing_orders=processing_orders,
+                            dispatched_orders=dispatched_orders, 
+                            delivered_orders=delivered_orders, 
+                            total_users=total_users, 
+                            total_orders=total_orders,
+                            total_products=total_products)
 
 @app.route('/admin_manage_orders', methods=['GET', 'POST'])
 def Admin_Manage_Orders():
@@ -746,6 +778,60 @@ def view_products():
         cart_count=cart_count
     )
 
+
+@app.route('/Admin_View_Products', methods=['GET', 'POST'])
+def admin_view_products():
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+    SELECT * FROM products 
+    """)
+    products = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    cart = session.get('cart', {})
+    cart_count = sum(item['quantity'] for item in cart.values())
+
+    return render_template(
+        'products.html',
+        products=products
+    )
+4
+@app.route('/cancel_order/<int:id>', methods=['POST'])
+def cancel_order(id):
+ 
+    if 'id' not in session:
+        flash("⚠️ Please Login to Access this Page!")
+        return redirect(url_for('user_login'))
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    
+    cursor.execute("""
+        SELECT * FROM orders 
+        WHERE id = %s AND user_id = %s 
+        AND status IN ('pending', 'processing')
+    """, (id, session['id']))
+    
+    order = cursor.fetchone()
+    
+    if not order:
+        flash('Order cannot be cancelled or you do not have permission!', 'error')
+        return redirect(url_for('my_orders'))
+    
+    cursor.execute("UPDATE orders SET status='cancelled' WHERE id = %s", (id,))
+    
+    conn.commit()
+    cursor.close()
+    conn.close()
+    
+    flash('Order has been cancelled!', 'success')
+    return redirect(url_for('my_orders'))
+
 @app.route('/admin_view_users', methods=['GET', 'POST'])
 def admin_view_users():
     if 'Admin_id' not in session:
@@ -793,19 +879,127 @@ def admin_delete_users(id):
         flash("⚠️ An error occurred while deleting the user!")
         return redirect(url_for('admin_view_users'))
  
+@app.route('/admin/search_orders', methods=['GET'])
+def admin_search_orders():
+    if 'Admin_id' not in session:
+        flash('Admin access required', 'error')
+        return redirect(url_for('Admin_login'))
+    
+    search_query = request.args.get('q', '').strip()
+    
+    if not search_query:
+        flash('Please enter a search term', 'warning')
+        return redirect(url_for('Admin_Manage_Orders'))
+    
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Search across multiple fields for admin
+        cursor.execute('''
+            SELECT o.*, p.name as product_name, p.description as product_desc, 
+                   p.image as product_image, p.price as product_price,
+                   u.name as username, u.email, u.address, u.phone
+            FROM orders o
+            JOIN products p ON o.product_id = p.id
+            JOIN users u ON o.user_id = u.id
+            WHERE o.id LIKE ? OR 
+                  p.name LIKE ? OR 
+                  o.status LIKE ? OR 
+                  u.name LIKE ? OR 
+                  u.email LIKE ? OR 
+                  u.phone LIKE ? OR
+                  u.address LIKE ?
+            ORDER BY o.order_date DESC
+        ''', (
+            f'%{search_query}%',
+            f'%{search_query}%',
+            f'%{search_query}%',
+            f'%{search_query}%',
+            f'%{search_query}%',
+            f'%{search_query}%',
+            f'%{search_query}%'
+        ))
+        
+        orders = cursor.fetchall()
+        conn.close()
+        
+        return render_template('admin_manage_orders.html', 
+                             orders=orders, 
+                             search_query=search_query,
+                             search_results=True)
+        
+    except Exception as e:
+        flash(f'Error searching orders: {str(e)}', 'error')
+        return redirect(url_for('Admin_Manage_Orders'))
+
+@app.route('/search_orders', methods=['GET'])
+def search_orders():
+    if 'id' not in session:
+        flash('Please login first', 'error')
+        return redirect(url_for('login'))
+    
+    search_query = request.args.get('q', '').strip()
+    
+    if not search_query:
+        flash('Please enter a search term', 'warning')
+        return redirect(url_for('my_orders'))
+    
+    user_id = session['id']
+    
+    try:
+        # Search in orders table for the logged-in user
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Search by order ID, product name, or status
+        cursor.execute('''
+            SELECT o.*, p.name as product_name, p.description as product_desc, 
+                   p.image as product_image, p.price as product_price,
+                   u.name as username, u.address, u.phone
+            FROM orders o
+            JOIN products p ON o.product_id = p.id
+            JOIN users u ON o.user_id = u.id
+            WHERE o.user_id = ? AND 
+                  (o.id LIKE ? OR 
+                   p.name LIKE ? OR 
+                   o.status LIKE ? OR 
+                   u.name LIKE ?)
+            ORDER BY o.order_date DESC
+        ''', (
+            user_id,
+            f'%{search_query}%',
+            f'%{search_query}%',
+            f'%{search_query}%',
+            f'%{search_query}%'
+        ))
+        
+        orders = cursor.fetchall()
+        conn.close()
+        
+        return render_template('my_orders.html', 
+                             orders=orders, 
+                             search_query=search_query,
+                             search_results=True)
+        
+    except Exception as e:
+        flash(f'Error searching orders: {str(e)}', 'error')
+        return redirect(url_for('my_orders'))
+
+
 @app.route('/admin_logout', methods=['GET', 'POST'])
 def admin_logout():
     
+        session.clear()
         flash('✅ Logged Out Succesfully!')
         return redirect(url_for('admin_login'))
-        session.clear()
 
 @app.route('/user_logout', methods=['GET', 'POST'])
 def user_logout():
     
+        session.clear()
         flash('✅ Logged Out Succesfully!')
         return redirect(url_for('user_login'))
-        session.clear()
 
 if __name__ == '__main__':
     app.run(debug=True)

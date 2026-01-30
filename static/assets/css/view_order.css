@@ -52,16 +52,18 @@ body {
     font-weight: 500;
     padding: 10px 16px;
     border-radius: var(--radius-sm);
-    background: rgba(67, 97, 238, 0.1);
+    background: white;
+    border: 2px solid var(--border);
     transition: all 0.3s ease;
     margin-bottom: 20px;
 }
 
 .back-btn:hover {
-    background: rgba(67, 97, 238, 0.2);
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
     transform: translateX(-5px);
 }
-
 .order-header {
     text-align: center;
     margin-bottom: 30px;
@@ -92,15 +94,17 @@ body {
 }
 
 /* Status Timeline */
-.status-timeline {
-    display: flex;
-    justify-content: space-between;
-    background: white;
-    padding: 25px;
-    border-radius: var(--radius);
-    margin-bottom: 30px;
-    box-shadow: var(--shadow);
-    position: relative;
+/* Remove this entire block (lines 93-101 in your CSS): */
+.status-timeline::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    right: 10%;
+    height: 3px;
+    background: var(--border);
+    transform: translateY(-50%);
+    z-index: 1;
 }
 
 .status-timeline::before {
@@ -628,3 +632,57 @@ body {
         font-size: 13px;
     }
 }
+
+/* Progress line width based on status */
+.status-timeline::after {
+    width: var(--progress-width, 25%);
+}
+
+/* Status Timeline */
+.status-timeline {
+    display: flex;
+    justify-content: space-between;
+    background: white;
+    padding: 25px;
+    border-radius: var(--radius);
+    margin-bottom: 30px;
+    box-shadow: var(--shadow);
+    position: relative;
+}
+
+/* Gray background line */
+.status-timeline::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    right: 10%;
+    height: 3px;
+    background: var(--border);
+    transform: translateY(-50%);
+    z-index: 1;
+}
+
+/* Colored progress line on top */
+.status-timeline::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    height: 3px;
+    background: var(--primary);
+    transform: translateY(-50%);
+    z-index: 1;
+    width: var(--progress-width, 25%);
+}
+
+.timeline-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+    position: relative;
+    flex: 1;
+}
+
+/* ... rest of your CSS ... */

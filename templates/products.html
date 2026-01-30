@@ -17,11 +17,15 @@
 
 <!-- NAVBAR -->
 
-    {% include 'includes/user_navbar.html' %}
 <div class="dashboard-wrapper">
-
-    <!-- SIDEBAR (REUSED) -->
-    {% include 'includes/user_sidebar.html' %}
+    
+    {% if 'Admin_id' in session %}
+        {% include 'includes/admin_sidebar.html' %}
+        {% include 'includes/admin_navbar.html' %}
+    {% else %}
+        {% include 'includes/user_sidebar.html' %}
+        {% include 'includes/user_navbar.html' %}
+    {% endif %}
 
     <!-- MAIN CONTENT -->
     <main class="dashboard-content">
@@ -41,13 +45,15 @@
 
                     <div class="price-cart">
                         <span class="price">Rs {{ product.price }}</span>
-
+                        
+                        {% if 'id' in session and 'Admin_id' not in session %}
                         <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
                             <button type="submit" class="add-btn">
                                 <i class="fa-solid fa-cart-plus"></i>
                                 Add
                             </button>
                         </form>
+                        {% endif %}
                     </div>
                 </div>
             </div>

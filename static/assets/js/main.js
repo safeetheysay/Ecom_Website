@@ -596,3 +596,6 @@ function autoFillUserInfo() {
         updateTotalPrice();
         toggleCardDetails();
     });
+
+
+    
