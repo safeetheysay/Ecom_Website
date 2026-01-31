@@ -40,14 +40,13 @@
                 <!-- Product Card -->
                 <div class="product-card-checkout">
                     <div class="product-image-checkout">
-                       <img src="{{ url_for('static', filename='assets/uploads/products/' ~ product.product_image) if product.product_image else url_for('static', filename='assets/images/default-product.jpg') }}">
-                             alt="{{ product.product_name }}">
+                       <img src="{{ url_for('static', filename='assets/uploads/products/' ~ product.product_image) if product.product_image else url_for('static', filename='assets/images/default-product.jpg') }}" alt="{{ product.product_name }}">
                     </div>
                     <div class="product-details-checkout">
                         <h3>{{ product.product_name }}</h3>
                         <p class="product-desc">{{ product.product_desc[:100] }}...</p>
                         <div class="price-info">
-                            <span class="product-price">Rs {{ product.price }}</span>
+                            <span class="product-price" id="productPrice">Rs {{ product.price }}</span>
                             <span class="stock-badge">
                                 <i class="fas fa-check-circle"></i> In Stock
                             </span>
@@ -55,50 +54,134 @@
                     </div>
                 </div>
 
+                <!-- Discount Section -->
+                <!-- INITIAL CALCULATION WITH DYNAMIC QUANTITY -->
+                {% set quantity = quantity %}
+                {% set subtotal = product.price * quantity %}
+
+                {% if subtotal >= 100000 %}
+                    {% set discount_percent = 25 %}
+                {% elif subtotal >= 40000 %}
+                    {% set discount_percent = 20 %}
+                {% elif subtotal >= 10000 %}
+                    {% set discount_percent = 15 %}
+                {% elif subtotal >= 5000 %}
+                    {% set discount_percent = 10 %}
+                {% else %}
+                    {% set discount_percent = 0 %}
+                {% endif %}
+
+                {% set discount_amount = (subtotal * discount_percent) / 100 %}
+                {% set final_amount = subtotal - discount_amount %}
+
+                {% if discount_percent == 10 %}
+                    {% set tier_name = "Rs 5,000+ Tier" %}
+                {% elif discount_percent == 15 %}
+                    {% set tier_name = "Rs 10,000+ Tier" %}
+                {% elif discount_percent == 20 %}
+                    {% set tier_name = "Rs 40,000+ Tier" %}
+                {% elif discount_percent == 25 %}
+                    {% set tier_name = "Rs 100,000+ Tier" %}
+                {% else %}
+                    {% set tier_name = "Standard" %}
+                {% endif %}
+
+                <!-- Dynamic Discount Alert -->
+                <div class="discount-alert" id="discountAlert" style="display: {% if discount_percent > 0 %}block{% else %}none{% endif %};">
+                    <div class="discount-badge">
+                        <i class="fas fa-tag"></i>
+                        <span><strong id="discountPercent">{{ discount_percent }}% OFF</strong> Applied!</span>
+                    </div>
+                    <p class="discount-message" id="discountMessage">
+                        Your order qualifies for our <strong>{{ tier_name }}</strong> discount tier.
+                        You're saving <strong id="discountSaving">Rs {{ "%.2f"|format(discount_amount) }}</strong>!
+                    </p>
+                </div>
+
+                <!-- Discount Tier Info -->
+                <div class="discount-tier-info">
+                    <h4><i class="fas fa-percentage"></i> Our Discount Tiers</h4>
+                    <ul class="discount-tiers">
+                        <li class="tier-0 {% if discount_percent == 0 %}active-tier{% endif %}">
+                            <span class="tier-amount">Orders under Rs 5,000</span>
+                            <span class="tier-percent">0% OFF</span>
+                        </li>
+                        <li class="tier-5000 {% if discount_percent == 10 %}active-tier{% endif %}">
+                            <span class="tier-amount">Orders Rs 5,000+</span>
+                            <span class="tier-percent">10% OFF</span>
+                        </li>
+                        <li class="tier-10000 {% if discount_percent == 15 %}active-tier{% endif %}">
+                            <span class="tier-amount">Orders Rs 10,000+</span>
+                            <span class="tier-percent">15% OFF</span>
+                        </li>
+                        <li class="tier-40000 {% if discount_percent == 20 %}active-tier{% endif %}">
+                            <span class="tier-amount">Orders Rs 40,000+</span>
+                            <span class="tier-percent">20% OFF</span>
+                        </li>
+                        <li class="tier-100000 {% if discount_percent == 25 %}active-tier{% endif %}">
+                            <span class="tier-amount">Orders Rs 100,000+</span>
+                            <span class="tier-percent">25% OFF</span>
+                        </li>
+                    </ul>
+                    
+                    <div class="current-tier-highlight" id="currentTierHighlight" style="display: {% if discount_percent > 0 %}flex{% else %}none{% endif %};">
+                        <i class="fas fa-check-circle"></i>
+                        <span>You're currently in the <strong id="currentTierName">{{ tier_name }}</strong></span>
+                    </div>
+                    
+                    <!-- Next Tier Notice -->
+                    <div class="next-tier-notice" id="nextTierNotice" style="display: none;">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Add <strong id="amountNeeded">Rs 0</strong> more to get to next discount tier!</span>
+                    </div>
+                </div>
+
                 <!-- Order Details -->
                 <div class="order-details">
                     <div class="detail-row">
                         <span>Unit Price</span>
-                        <span>Rs {{ product.price }}</span>
+                        <span id="unitPrice">Rs {{ product.price }}</span>
                     </div>
                     <div class="detail-row">
                         <span>Quantity</span>
                         <div class="quantity-control">
-                            <button type="button" class="qty-btn" id="decreaseQty">-</button>
-                            <input type="number" id="quantity" name="quantity" value="1" min="1" max="99">
-                            <button type="button" class="qty-btn" id="increaseQty">+</button>
+                            <button type="button" class="qty-btn minus-btn">-</button>
+                            <input type="number" 
+                                   id="quantity" 
+                                   name="quantity" 
+                                   value="{{ quantity }}"  
+                                   min="1" 
+                                   max="99"
+                                   class="quantity-input">
+                            <button type="button" class="qty-btn plus-btn">+</button>
                         </div>
                     </div>
+                    
+                    <!-- Dynamic Discount Row -->
+                    <div class="detail-row discount-row" id="discountRow" style="display: {% if discount_percent > 0 %}flex{% else %}none{% endif %};">
+                        <span id="discountLabel">Discount ({{ discount_percent }}%)</span>
+                        <span class="discount-amount" id="discountAmountDisplay">- Rs {{ "%.2f"|format(discount_amount) }}</span>
+                    </div>
+                    
                     <div class="detail-row">
                         <span>Shipping</span>
                         <span class="free-shipping">FREE <i class="fas fa-shipping-fast"></i></span>
                     </div>
                     <div class="detail-row total-row">
                         <span><strong>Total Amount</strong></span>
-                        <span class="total-price" id="totalPrice">Rs {{ product.price }}</span>
+                        <span class="total-price">
+                            Rs <span id="dynamicTotal">{{ "%.2f"|format(final_amount) }}</span>
+                        </span>
                     </div>
                 </div>
-
-                <!-- Trust Badges -->
-                <!-- <div class="trust-badges">
-                    <div class="badge-item">
-                        <i class="fas fa-shield-alt"></i>
-                        <span>Secure Payment</span>
-                    </div>
-                    <div class="badge-item">
-                        <i class="fas fa-truck"></i>
-                        <span>Free Shipping</span>
-                    </div>
-                    <div class="badge-item">
-                        <i class="fas fa-undo"></i>
-                        <span>30-Day Returns</span>
-                    </div>
-                </div> -->
             </div>
 
             <!-- Right Column - Checkout Form -->
             <div class="checkout-form-section">
-                <form method="POST" action="{{ url_for('place_order', product_id=product.id) }}" class="checkout-form">
+                <form method="POST" action="{{ url_for('place_order', product_id=product.id) }}" class="checkout-form" id="checkoutForm">
+                    <!-- HIDDEN FIELD FOR QUANTITY -->
+                    <input type="hidden" id="realQuantity" name="quantity" value="{{ quantity }}">
+                    
                     <!-- Shipping Information -->
                     <div class="form-section">
                         <h3><i class="fas fa-map-marker-alt"></i> Shipping Information</h3>
@@ -193,20 +276,9 @@
                                     </div>
                                 </div>
                             </label>
-                            
-                            <!-- <label class="payment-option">
-                                <input type="radio" name="payment_method" value="esewa">
-                                <div class="payment-card">
-                                    <i class="fas fa-mobile-alt"></i>
-                                    <div>
-                                        <strong>eSewa</strong>
-                                        <small>Pay via eSewa wallet</small>
-                                    </div>
-                                </div>
-                            </label> -->
                         </div>
 
-                        <!-- Card Details (shown when credit card selected) -->
+                        <!-- Card Details -->
                         <div class="card-details" id="cardDetails">
                             <div class="form-row">
                                 <div class="form-group">
@@ -247,25 +319,12 @@
                         </div>
                     </div>
 
-                    <!-- Terms -->
-                    <!-- <div class="terms-section">
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="terms" required>
-                            <span>I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a></span>
-                        </label>
-                        
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="newsletter">
-                            <span>Subscribe to our newsletter for updates</span>
-                        </label>
-                    </div> -->
-
                     <!-- Actions -->
                     <div class="form-actions">
                         <a href="{{ url_for('view_products') }}" class="btn btn-secondary">
                             <i class="fas fa-arrow-left"></i> Continue Shopping
                         </a>
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
                             <i class="fas fa-lock"></i> Place Order & Pay
                         </button>
                     </div>
@@ -275,8 +334,225 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="{{ url_for('static', filename='assets/js/main.js') }}">
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
     
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('✅ Checkout loaded');
+        
+        // Get elements
+        const minusBtn = document.querySelector('.minus-btn');
+        const plusBtn = document.querySelector('.plus-btn');
+        const quantityInput = document.getElementById('quantity');
+        const realQuantityInput = document.getElementById('realQuantity');
+        const productPrice = parseFloat("{{ product.price }}");
+        const checkoutForm = document.getElementById('checkoutForm');
+        
+        console.log('💰 Product price:', productPrice);
+        console.log('📦 Initial quantity:', quantityInput.value);
+        
+        // Function to update the hidden field
+        function updateHiddenField() {
+            realQuantityInput.value = quantityInput.value;
+            console.log('🔒 Hidden field updated to:', realQuantityInput.value);
+        }
+        
+        // Initialize hidden field
+        updateHiddenField();
+        
+        // Minus button event
+        minusBtn.addEventListener('click', function() {
+            let current = parseInt(quantityInput.value);
+            if (current > 1) {
+                quantityInput.value = current - 1;
+                updateHiddenField();
+                calculateTotal();
+            }
+        });
+        
+        // Plus button event
+        plusBtn.addEventListener('click', function() {
+            let current = parseInt(quantityInput.value);
+            if (current < 99) {
+                quantityInput.value = current + 1;
+                updateHiddenField();
+                calculateTotal();
+            }
+        });
+        
+        // Input change event
+        quantityInput.addEventListener('input', function() {
+            let value = parseInt(this.value) || 1;
+            if (value < 1) this.value = 1;
+            if (value > 99) this.value = 99;
+            updateHiddenField();
+            calculateTotal();
+        });
+        
+        // Calculate total and discounts
+        function calculateTotal() {
+            const quantity = parseInt(quantityInput.value) || 1;
+            const subtotal = productPrice * quantity;
+            
+            // Calculate discount percentage
+            let discountPercent = 0;
+            if (subtotal >= 100000) discountPercent = 25;
+            else if (subtotal >= 40000) discountPercent = 20;
+            else if (subtotal >= 10000) discountPercent = 15;
+            else if (subtotal >= 5000) discountPercent = 10;
+            
+            const discountAmount = (subtotal * discountPercent) / 100;
+            const finalAmount = subtotal - discountAmount;
+            
+            // Update total display
+            document.getElementById('dynamicTotal').textContent = finalAmount.toFixed(2);
+            
+            // Update discount row
+            const discountRow = document.getElementById('discountRow');
+            const discountLabel = document.getElementById('discountLabel');
+            const discountAmountDisplay = document.getElementById('discountAmountDisplay');
+            
+            if (discountPercent > 0) {
+                discountRow.style.display = 'flex';
+                discountLabel.textContent = `Discount (${discountPercent}%)`;
+                discountAmountDisplay.textContent = `- Rs ${discountAmount.toFixed(2)}`;
+            } else {
+                discountRow.style.display = 'none';
+            }
+            
+            // Update discount alert
+            const discountAlert = document.getElementById('discountAlert');
+            const discountPercentSpan = document.getElementById('discountPercent');
+            const discountSaving = document.getElementById('discountSaving');
+            
+            if (discountPercent > 0) {
+                discountAlert.style.display = 'block';
+                discountPercentSpan.textContent = `${discountPercent}% OFF`;
+                discountSaving.textContent = `Rs ${discountAmount.toFixed(2)}`;
+                
+                // Update discount message
+                const discountMessage = document.getElementById('discountMessage');
+                const tierName = getTierName(discountPercent);
+                discountMessage.innerHTML = `Your order qualifies for our <strong>${tierName}</strong> discount tier. You're saving <strong>Rs ${discountAmount.toFixed(2)}</strong>!`;
+            } else {
+                discountAlert.style.display = 'none';
+            }
+            
+            // Update discount tiers
+            updateTiers(subtotal, discountPercent);
+            
+            console.log('🧮 Calculated:', {
+                quantity: quantity,
+                subtotal: subtotal,
+                discount: discountPercent,
+                discountAmount: discountAmount,
+                finalAmount: finalAmount
+            });
+        }
+        
+        // Update discount tiers highlighting
+        function updateTiers(subtotal, discountPercent) {
+            // Remove active class from all tiers
+            document.querySelectorAll('.discount-tiers li').forEach(tier => {
+                tier.classList.remove('active-tier');
+            });
+            
+            // Add active class to current tier
+            let activeClass = 'tier-0';
+            if (subtotal >= 100000) activeClass = 'tier-100000';
+            else if (subtotal >= 40000) activeClass = 'tier-40000';
+            else if (subtotal >= 10000) activeClass = 'tier-10000';
+            else if (subtotal >= 5000) activeClass = 'tier-5000';
+            
+            const activeTier = document.querySelector(`.${activeClass}`);
+            if (activeTier) activeTier.classList.add('active-tier');
+            
+            // Update current tier highlight
+            const tierName = getTierName(discountPercent);
+            document.getElementById('currentTierName').textContent = tierName;
+            
+            const highlight = document.getElementById('currentTierHighlight');
+            highlight.style.display = discountPercent > 0 ? 'flex' : 'none';
+            
+            // Update next tier notice
+            const notice = document.getElementById('nextTierNotice');
+            if (discountPercent < 25) {
+                let nextTierAmount = 5000;
+                if (subtotal >= 5000) nextTierAmount = 10000;
+                if (subtotal >= 10000) nextTierAmount = 40000;
+                if (subtotal >= 40000) nextTierAmount = 100000;
+                
+                const needed = nextTierAmount - subtotal;
+                
+                if (needed > 0) {
+                    document.getElementById('amountNeeded').textContent = `Rs ${needed.toFixed(2)}`;
+                    notice.style.display = 'flex';
+                } else {
+                    notice.style.display = 'none';
+                }
+            } else {
+                notice.style.display = 'none';
+            }
+        }
+        
+        // Get tier name from discount percentage
+        function getTierName(discountPercent) {
+            if (discountPercent === 10) return "Rs 5,000+ Tier";
+            if (discountPercent === 15) return "Rs 10,000+ Tier";
+            if (discountPercent === 20) return "Rs 40,000+ Tier";
+            if (discountPercent === 25) return "Rs 100,000+ Tier";
+            return "Standard";
+        }
+        
+        // Form submit handler
+        checkoutForm.addEventListener('submit', function(e) {
+            // Ensure hidden field is updated
+            updateHiddenField();
+            
+            // Validate payment method
+            const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+            if (paymentMethod === 'credit_card') {
+                const cardNumber = document.getElementById('cardNumber').value;
+                const expiryDate = document.getElementById('expiryDate').value;
+                const cvv = document.getElementById('cvv').value;
+                
+                if (!cardNumber || !expiryDate || !cvv) {
+                    e.preventDefault();
+                    alert('Please fill in all card details for credit card payment.');
+                    return;
+                }
+            }
+            
+            const formData = new FormData(this);
+            const formObject = Object.fromEntries(formData);
+            
+            console.log('🚀 FORM SUBMITTING WITH:', formObject);
+            console.log('🎯 QUANTITY BEING SENT:', formObject.quantity);
+        });
+        
+        // Initial calculation
+        calculateTotal();
+        
+        // Payment method toggle
+        const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
+        const cardDetails = document.getElementById('cardDetails');
+        
+        paymentRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'credit_card') {
+                    cardDetails.style.display = 'block';
+                } else {
+                    cardDetails.style.display = 'none';
+                }
+            });
+        });
+        
+        // Initialize card details visibility
+        const selectedPayment = document.querySelector('input[name="payment_method"]:checked');
+        if (selectedPayment && selectedPayment.value !== 'credit_card') {
+            cardDetails.style.display = 'none';
+        }
+    });
     </script>
 </body>
 </html>

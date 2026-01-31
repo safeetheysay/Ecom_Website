@@ -13,6 +13,51 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
     {% include 'includes/messages.html' %}
+    <style>
+        .cart-quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .cart-quantity-control .qty-btn {
+            width: 30px;
+            height: 30px;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .cart-quantity-control .qty-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .cart-quantity-control .quantity-input {
+            width: 50px;
+            height: 30px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        /* Loading indicator */
+        .loading {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        
+        /* Make the table cell show the quantity control properly */
+        .quantity-controls {
+            width: 150px;
+        }
+    </style>
 </head>
 <body>
 
@@ -44,7 +89,7 @@
                         </thead>
                         <tbody>
                             {% for pid, item in cart.items() %}
-                            <tr>
+                            <tr id="row-{{ pid }}">
                                 <td>
                                     {% if item.image and item.image != 'None' and item.image != '' %}
                                         <img src="{{ url_for('static', filename='assets/uploads/products/' ~ item.image) }}" 
@@ -58,11 +103,21 @@
                                 </td>
                                 
                                 <td>{{ item.name }}</td>
-                                <td>Rs {{ '%.2f'|format(item.price) }}</td>
+                                <td>Rs <span class="item-price" id="price-{{ pid }}">{{ '%.2f'|format(item.price) }}</span></td>
                                 <td class="quantity-controls">
-                                    {{ item.quantity }}
+                                    <!-- Interactive quantity controls -->
+                                    <div class="cart-quantity-control">
+                                        <button type="button" class="qty-btn minus-btn" data-pid="{{ pid }}">-</button>
+                                        <input type="number" 
+                                               class="quantity-input" 
+                                               value="{{ item.quantity }}" 
+                                               min="1" 
+                                               max="99"
+                                               data-pid="{{ pid }}">
+                                        <button type="button" class="qty-btn plus-btn" data-pid="{{ pid }}">+</button>
+                                    </div>
                                 </td>
-                                <td>Rs {{ '%.2f'|format(item.price * item.quantity) }}</td>
+                                <td>Rs <span class="item-total" id="total-{{ pid }}">{{ '%.2f'|format(item.price * item.quantity) }}</span></td>
                                 <td style="display: flex; flex-direction: column; gap: 5px;">
                                     <!-- Checkout button for THIS product -->
                                     <a href="{{ url_for('checkout', product_id=pid) }}" 
@@ -83,8 +138,7 @@
                     </table>
 
                     <div class="total-container">
-                        
-                        <p>Total: Rs {{ '%.2f'|format(total) }}</p>
+                        <p>Total: Rs <span id="cart-grand-total">{{ '%.2f'|format(total) }}</span></p>
                     </div>
 
                 {% else %}
@@ -101,5 +155,165 @@
 
     <!-- JS -->
     <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🛒 Cart page loaded with quantity buttons');
+        
+        // Get all quantity buttons
+        const minusButtons = document.querySelectorAll('.minus-btn');
+        const plusButtons = document.querySelectorAll('.plus-btn');
+        const quantityInputs = document.querySelectorAll('.quantity-input');
+        
+        // Update cart total for a specific product
+        function updateProductTotal(pid) {
+            const input = document.querySelector(`.quantity-input[data-pid="${pid}"]`);
+            const priceElement = document.getElementById(`price-${pid}`);
+            const price = parseFloat(priceElement.textContent);
+            const quantity = parseInt(input.value);
+            const total = price * quantity;
+            
+            // Update the displayed total for this product
+            const totalElement = document.getElementById(`total-${pid}`);
+            if (totalElement) {
+                totalElement.textContent = total.toFixed(2);
+            }
+            
+            // Update grand total
+            updateGrandTotal();
+            
+            // Update the cart session via AJAX
+            updateCartInSession(pid, quantity);
+        }
+        
+        // Update the grand total of the entire cart
+        function updateGrandTotal() {
+            let grandTotal = 0;
+            const totalElements = document.querySelectorAll('.item-total');
+            
+            totalElements.forEach(element => {
+                grandTotal += parseFloat(element.textContent);
+            });
+            
+            const grandTotalElement = document.getElementById('cart-grand-total');
+            if (grandTotalElement) {
+                grandTotalElement.textContent = grandTotal.toFixed(2);
+            }
+            
+            console.log('✅ Updated grand total:', grandTotal.toFixed(2));
+        }
+        
+        // Send AJAX request to update cart quantity in session
+        function updateCartInSession(pid, quantity) {
+            console.log(`📤 Updating cart: Product ${pid}, Quantity ${quantity}`);
+            
+            // Show loading state
+            const row = document.getElementById(`row-${pid}`);
+            if (row) row.classList.add('loading');
+            
+            // Update via AJAX
+            fetch('/update-cart-quantity', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    product_id: pid,
+                    quantity: quantity
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('📥 AJAX Response:', data);
+                if (data.success) {
+                    console.log(`✅ Cart updated: Product ${pid} quantity set to ${quantity}`);
+                    // Update the grand total from server response
+                    document.getElementById('cart-grand-total').textContent = data.total.toFixed(2);
+                } else {
+                    console.error('❌ Failed to update cart:', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('❌ Error updating cart:', error);
+                console.warn('⚠️ AJAX failed, but UI updated locally');
+            })
+            .finally(() => {
+                // Remove loading state
+                if (row) row.classList.remove('loading');
+            });
+        }
+        
+        // Minus button event listeners
+        minusButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const pid = this.getAttribute('data-pid');
+                const input = document.querySelector(`.quantity-input[data-pid="${pid}"]`);
+                let current = parseInt(input.value);
+                
+                if (current > 1) {
+                    input.value = current - 1;
+                    updateProductTotal(pid);
+                }
+            });
+        });
+        
+        // Plus button event listeners
+        plusButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const pid = this.getAttribute('data-pid');
+                const input = document.querySelector(`.quantity-input[data-pid="${pid}"]`);
+                let current = parseInt(input.value);
+                
+                if (current < 99) {
+                    input.value = current + 1;
+                    updateProductTotal(pid);
+                }
+            });
+        });
+        
+        // Input change event listeners
+        quantityInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                const pid = this.getAttribute('data-pid');
+                let value = parseInt(this.value) || 1;
+                
+                if (value < 1) {
+                    this.value = 1;
+                    value = 1;
+                }
+                if (value > 99) {
+                    this.value = 99;
+                    value = 99;
+                }
+                
+                updateProductTotal(pid);
+            });
+            
+            // Also update on input (for real-time updates)
+            input.addEventListener('input', function() {
+                const pid = this.getAttribute('data-pid');
+                let value = parseInt(this.value) || 1;
+                
+                if (value < 1) {
+                    this.value = 1;
+                    value = 1;
+                }
+                if (value > 99) {
+                    this.value = 99;
+                    value = 99;
+                }
+                
+                updateProductTotal(pid);
+            });
+        });
+        
+        console.log('✅ Quantity buttons initialized');
+    });
+    </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-from flask import  Flask, render_template, redirect, url_for, flash, request, session, current_app
+from flask import  Flask, render_template, redirect, url_for, flash, request, session, current_app, jsonify
 from datetime import datetime
 import mysql.connector
 from mysql.connector import Error 
@@ -368,28 +368,34 @@ def user_dashboard():
 @app.route('/checkout/<int:product_id>', methods=['GET', 'POST'])
 @login_required
 def checkout(product_id):
-
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute("""
-    SELECT * FROM products WHERE id=%s 
-    """, (product_id, ))
+    cursor.execute("SELECT * FROM products WHERE id=%s", (product_id,))
     product = cursor.fetchone()
 
     if not product:
         flash('⚠️ Product Not Found!','error')
         return redirect(url_for('view_products'))
     
-    cursor.execute("""
-    SELECT * FROM users WHERE id=%s
-    """, (session['id'], ))
+    cursor.execute("SELECT * FROM users WHERE id=%s", (session['id'],))
     user = cursor.fetchone()
 
     cursor.close()
     conn.close()
+    
+    cart = session.get('cart', {})
+    product_id_str = str(product_id)
+    
+    if product_id_str in cart:
+        quantity = cart[product_id_str]['quantity']  
+    else:
+        quantity = 1  
 
-    return render_template('place_order.html', product=product, user=user)
+    return render_template('place_order.html', 
+                         product=product, 
+                         user=user,
+                         quantity=quantity)  
 
 @app.route('/place_order/<int:product_id>', methods=['POST'])
 @login_required
@@ -411,8 +417,22 @@ def place_order(product_id):
     address = request.form.get('address', user.get('address', ''))
     phone = request.form.get('phone', user.get('phone', ''))
     
-    total_price = product['price'] * quantity
+    subtotal = product['price'] * quantity
     
+    cursor.execute("""
+        SELECT DiscountRatesc 
+        FROM discountrates 
+        WHERE BillingAmout <= %s 
+        ORDER BY BillingAmout DESC 
+        LIMIT 1
+    """, (subtotal,))
+    
+    discount_result = cursor.fetchone()
+    discount_percent = discount_result['DiscountRatesc'] if discount_result else 0
+
+    discount_amount = (subtotal * discount_percent) / 100
+    total_price = subtotal - discount_amount
+
     cursor.execute("""
         INSERT INTO orders (
             user_id,
@@ -442,10 +462,20 @@ def place_order(product_id):
     conn.commit()
     cursor.close()
     conn.close()
-    
-    flash(f'Order placed successfully! Total: Rs {total_price}', 'success')
-    return redirect(url_for('my_orders'))
 
+    if 'cart' in session:
+        # If this product is in cart, remove it
+        product_id_str = str(product_id)
+        if product_id_str in session['cart']:
+            del session['cart'][product_id_str]
+            session.modified = True
+    
+    if discount_percent > 0:
+        flash(f'✅ Order placed successfully! You saved Rs {discount_amount:.2f} ({discount_percent}% discount). Final amount: Rs {total_price:.2f}', 'success')
+    else:
+        flash(f'✅ Order placed successfully! Total: Rs {total_price:.2f}', 'success')
+    
+    return redirect(url_for('my_orders'))
     
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -615,6 +645,35 @@ def update_profile():
     cursor.close()
     conn.close()
     return render_template('manage_profile.html', user=user)
+
+
+@app.route('/update-cart-quantity', methods=['POST'])
+@login_required
+def update_cart_quantity():
+    data = request.get_json()
+    product_id = str(data.get('product_id'))
+    quantity = int(data.get('quantity', 1))
+    
+    cart = session.get('cart', {})
+    
+    if product_id in cart:
+        cart[product_id]['quantity'] = quantity
+        session['cart'] = cart
+        session.modified = True
+        
+        # Recalculate total
+        total = sum(item['price'] * item['quantity'] for item in cart.values())
+        
+        return jsonify({
+            'success': True,
+            'message': f'Quantity updated to {quantity}',
+            'total': total
+        })
+    
+    return jsonify({
+        'success': False,
+        'message': 'Product not found in cart'
+    }), 404
 
 @app.route('/cart', methods=['GET', 'POST'])
 def cart():

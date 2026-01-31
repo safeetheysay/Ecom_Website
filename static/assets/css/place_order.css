@@ -632,3 +632,211 @@ textarea {
 .checkout-content > * {
     animation: fadeIn 0.5s ease forwards;
 }
+
+/* ============================================
+   DISCOUNT SECTION - Add to your place_order.css
+   ============================================ */
+
+/* Discount Alert Banner */
+.discount-alert {
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
+    border: 2px solid #ff6b35;
+    border-radius: 16px;
+    padding: 20px;
+    margin: 20px 0;
+    backdrop-filter: blur(6px);
+}
+
+.discount-badge {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: #020617;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.discount-badge i {
+    font-size: 28px;
+    color: #ff6b35;
+    background: white;
+    padding: 12px;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+}
+
+.discount-badge strong {
+    background: linear-gradient(135deg, #ff6b35, #3b82f6);
+    color: white;
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.discount-message {
+    color: #020617;
+    font-size: 15px;
+    margin: 0;
+    line-height: 1.6;
+    padding-left: 58px;
+}
+
+.discount-message strong {
+    color: #ff6b35;
+}
+
+/* Discount Row in Price Breakdown */
+.discount-row {
+    background: linear-gradient(135deg, rgba(76, 201, 240, 0.1) 0%, rgba(72, 149, 239, 0.1) 100%);
+    border-radius: 12px;
+    margin: 8px 0;
+    padding: 12px 15px;
+    border-left: 4px solid #4cc9f0;
+}
+
+.discount-row span:first-child {
+    color: #0d9488;
+    font-weight: 600;
+}
+
+.discount-amount {
+    color: #0d9488;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+/* Discount Tier Info Box */
+.discount-tier-info {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 20px 0;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.discount-tier-info h4 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #020617;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.discount-tier-info h4 i {
+    color: #ff6b35;
+}
+
+.discount-tiers {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.discount-tiers li {
+    padding: 12px 15px;
+    margin: 8px 0;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.discount-tiers li:hover {
+    transform: translateX(5px);
+    border-color: #ff6b35;
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.1);
+}
+
+.discount-tiers li.active-tier {
+    background: linear-gradient(135deg, #ff6b35, #3b82f6);
+    color: white;
+    border-color: transparent;
+}
+
+.discount-tiers li.active-tier .tier-amount {
+    color: white;
+}
+
+.discount-tiers li.active-tier .tier-percent {
+    background: white;
+    color: #ff6b35;
+}
+
+.tier-amount {
+    font-weight: 600;
+    color: #020617;
+}
+
+.tier-percent {
+    background: linear-gradient(135deg, #ff6b35, #3b82f6);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Current Tier Highlight */
+.current-tier-highlight {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    background: linear-gradient(135deg, #ff6b35, #3b82f6);
+    color: white;
+    border-radius: 12px;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.current-tier-highlight i {
+    font-size: 18px;
+}
+
+/* Amount Needed for Next Tier */
+.next-tier-notice {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border: 2px solid #f59e0b;
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #92400e;
+}
+
+.next-tier-notice i {
+    color: #d97706;
+    font-size: 20px;
+}
+
+.next-tier-notice strong {
+    color: #d97706;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .discount-badge {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .discount-message {
+        padding-left: 0;
+    }
+    
+    .discount-tiers li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+}

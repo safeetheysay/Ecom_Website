@@ -358,3 +358,36 @@ td:last-child .remove-btn {
     display: flex;
     justify-content: center;
 }
+
+.cart-quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.cart-quantity-control .qty-btn {
+    width: 30px;
+    height: 30px;
+    background-color: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.cart-quantity-control .qty-btn:hover {
+    background-color: #e0e0e0;
+}
+
+.cart-quantity-control .quantity-input {
+    width: 50px;
+    height: 30px;
+    text-align: center;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
