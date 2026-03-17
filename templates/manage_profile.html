@@ -10,6 +10,77 @@
     
     <!-- Profile Update CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/manage_profile.css') }}">
+    
+    <!-- Additional inline styles for the image preview modal -->
+    <style>
+        .image-preview-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .image-preview-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .image-preview-content img {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 3px solid #e2e8f0;
+        }
+        
+        .preview-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .btn-save {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.5);
+        }
+        
+        .btn-cancel-preview {
+            background: #f1f5f9;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-cancel-preview:hover {
+            background: #e2e8f0;
+        }
+    </style>
 </head>
 <body>
 
@@ -130,24 +201,24 @@
                     </div>
                 </div>
 
-                <!-- Replace file upload section with: -->
-<div class="form-group">
-    <label class="form-label">Profile Image</label>
-    <div class="custom-file-upload">
-        <label for="profile_image" class="file-upload-button">
-            <i class="fas fa-cloud-upload-alt"></i>
-            <span>Choose Profile Picture</span>
-        </label>
-        <input type="file" 
-               id="profile_image" 
-               name="profile_image" 
-               accept="image/*"
-               onchange="showFileName(this)">
-        <div class="file-name-display" id="fileNameDisplay">
-            No file chosen yet
-        </div>
-    </div>
-</div>
+                <!-- File upload section with live preview -->
+                <div class="form-group">
+                    <label class="form-label">Profile Image</label>
+                    <div class="custom-file-upload">
+                        <label for="profile_image" class="file-upload-button">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Choose Profile Picture</span>
+                        </label>
+                        <input type="file" 
+                               id="profile_image" 
+                               name="profile_image" 
+                               accept="image/*"
+                               onchange="previewImage(this)">
+                        <div class="file-name-display" id="fileNameDisplay">
+                            No file chosen yet
+                        </div>
+                    </div>
+                </div>
 
                 <div class="form-actions">
                     <a href="{{ url_for('user_dashboard') }}" class="btn btn-secondary" >
@@ -226,7 +297,203 @@
         </div>
     </div>
 
+    <!-- Image Preview Modal -->
+    <div id="imagePreviewModal" class="image-preview-modal">
+        <div class="image-preview-content">
+            <h3 style="margin-bottom: 20px; color: #0f172a;">Preview Image</h3>
+            <img id="previewImage" src="" alt="Preview">
+            <div class="preview-actions">
+                <button class="btn-save" onclick="submitImageOnly()">
+                    <i class="fas fa-save"></i> Save Image
+                </button>
+                <button class="btn-cancel-preview" onclick="closePreviewModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden form for image-only upload -->
+    <form id="imageOnlyForm" method="POST" action="{{ url_for('update_profile') }}" enctype="multipart/form-data" style="display: none;">
+        <input type="hidden" name="form_type" value="profile">
+        <input type="file" id="imageOnlyInput" name="profile_image">
+    </form>
+
     <!-- JavaScript -->
     <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+    
+    <!-- Additional JavaScript for live preview -->
+    <script>
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Get all tab buttons and content
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            // Remove active class from all tabs and buttons
+            tabBtns.forEach(btn => btn.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab button
+            if (tabName === 'profile') {
+                tabBtns[0].classList.add('active');
+                document.getElementById('profileForm').classList.add('active');
+            } else {
+                tabBtns[1].classList.add('active');
+                document.getElementById('securityForm').classList.add('active');
+            }
+        }
+
+        // Password visibility toggle
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const button = field.nextElementSibling;
+            const icon = button.querySelector('i');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Image preview variables
+        let selectedFile = null;
+        
+        // Preview image function
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                selectedFile = input.files[0];
+                
+                // Check file size (max 5MB)
+                if (selectedFile.size > 5 * 1024 * 1024) {
+                    alert('File is too large. Maximum size is 5MB.');
+                    input.value = '';
+                    document.getElementById('fileNameDisplay').textContent = 'No file chosen yet';
+                    return;
+                }
+                
+                // Check file type
+                if (!selectedFile.type.startsWith('image/')) {
+                    alert('Please select an image file.');
+                    input.value = '';
+                    document.getElementById('fileNameDisplay').textContent = 'No file chosen yet';
+                    return;
+                }
+                
+                // Show file name
+                document.getElementById('fileNameDisplay').textContent = selectedFile.name;
+                
+                // Show preview modal
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('imagePreviewModal').style.display = 'flex';
+                }
+                reader.readAsDataURL(selectedFile);
+            }
+        }
+        
+        // Close preview modal
+        function closePreviewModal() {
+            document.getElementById('imagePreviewModal').style.display = 'none';
+            // Clear the file input
+            document.getElementById('profile_image').value = '';
+            document.getElementById('fileNameDisplay').textContent = 'No file chosen yet';
+            selectedFile = null;
+        }
+        
+        // Submit image only
+        function submitImageOnly() {
+            if (selectedFile) {
+                // Show loading state
+                const saveBtn = document.querySelector('.btn-save');
+                const originalText = saveBtn.innerHTML;
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                saveBtn.disabled = true;
+                
+                // Create a new FormData and submit only the image
+                const formData = new FormData();
+                formData.append('form_type', 'profile');
+                formData.append('profile_image', selectedFile);
+                
+                // Add current username, email, etc. to prevent them from being overwritten
+                formData.append('username', document.getElementById('username').value);
+                formData.append('email', document.getElementById('email').value);
+                formData.append('address', document.getElementById('address').value);
+                formData.append('phone', document.getElementById('phone').value);
+                
+                // Submit using fetch
+                fetch('{{ url_for("update_profile") }}', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    } else {
+                        // If not redirected, check for success message
+                        return response.text().then(html => {
+                            if (html.includes('success') || html.includes('Success')) {
+                                window.location.reload();
+                            } else {
+                                alert('Image uploaded but there was an issue. Please check your profile.');
+                                window.location.reload();
+                            }
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to upload image. Please try again.');
+                })
+                .finally(() => {
+                    closePreviewModal();
+                    saveBtn.innerHTML = originalText;
+                    saveBtn.disabled = false;
+                });
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('imagePreviewModal');
+            if (event.target === modal) {
+                closePreviewModal();
+            }
+        }
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closePreviewModal();
+            }
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Profile update page loaded');
+            
+            // Add form validation for security tab
+            document.getElementById('securityForm').addEventListener('submit', function(e) {
+                const newPass = document.getElementById('new_password').value;
+                const confirmPass = document.getElementById('confirm_password').value;
+                
+                if (newPass !== confirmPass) {
+                    e.preventDefault();
+                    alert('New passwords do not match!');
+                }
+                
+                if (newPass.length < 6) {
+                    e.preventDefault();
+                    alert('Password must be at least 6 characters long!');
+                }
+            });
+        });
+    </script>
 </body>
 </html>

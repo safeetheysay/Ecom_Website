@@ -20,7 +20,7 @@ def get_db_connection():
     )
     return conn
 
-
+app.config['UPLOAD_FOLDER_PROFILES'] = 'static/uploads'  
 app.config['UPLOAD_FOLDER'] = 'static/assets/uploads/products'
 app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg', 'gif'}
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024 
@@ -346,24 +346,95 @@ def admin_approve_order(id):
 
 @app.route('/user_dashboard')
 def user_dashboard():
-
     if 'id' not in session:
         flash("⚠️ Please Login to Access this Page.")
         return redirect(url_for('user_login')) 
 
     username = session.get('username')
+    user_id = session.get('id')
+    
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute("""
-    SELECT * FROM users WHERE username=%s 
-    """, (username,))
+    # Get user info
+    cursor.execute("SELECT * FROM users WHERE username=%s", (username,))
     user = cursor.fetchone()
     
+    # Get cart count
     cart = session.get('cart', {})
     cart_count = sum(item['quantity'] for item in cart.values())
+    
+    # Calculate cart total
+    # Calculate cart total with proper rounding
+    cart_total = 0
+    for item in cart.values():
+        cart_total += item['price'] * item['quantity']
+    cart_total = round(cart_total, 2)  # Round to 2 decimal places
+    
+    # Get total orders count for this user
+    cursor.execute("SELECT COUNT(*) as total_orders_count FROM orders WHERE user_id = %s", (user_id,))
+    total_orders_count = cursor.fetchone()['total_orders_count']
+    
+    # Get total spent across all orders
+    cursor.execute("SELECT SUM(total_price) as total_spent FROM orders WHERE user_id = %s", (user_id,))
+    total_spent_result = cursor.fetchone()
+    total_spent = total_spent_result['total_spent'] if total_spent_result['total_spent'] else 0
+    
+    # Get pending orders count
+    cursor.execute("SELECT COUNT(*) as pending_orders FROM orders WHERE user_id = %s AND status = 'pending'", (user_id,))
+    pending_orders = cursor.fetchone()['pending_orders']
+    
+    # Get completed orders count (delivered)
+    cursor.execute("SELECT COUNT(*) as completed_orders FROM orders WHERE user_id = %s AND status = 'delivered'", (user_id,))
+    completed_orders = cursor.fetchone()['completed_orders']
+    
+    # Get last order date and amount
+    cursor.execute("""
+        SELECT order_date, total_price 
+        FROM orders 
+        WHERE user_id = %s 
+        ORDER BY order_date DESC 
+        LIMIT 1
+    """, (user_id,))
+    last_order = cursor.fetchone()
+    
+    if last_order:
+        last_order_date = last_order['order_date'].strftime('%Y-%m-%d') if last_order['order_date'] else None
+        last_order_amount = last_order['total_price']
+    else:
+        last_order_date = None
+        last_order_amount = None
+    
+    # Get recent orders for activity section
+    cursor.execute("""
+        SELECT id, order_date as date, status, total_price as amount 
+        FROM orders 
+        WHERE user_id = %s 
+        ORDER BY order_date DESC 
+        LIMIT 5
+    """, (user_id,))
+    recent_orders = cursor.fetchall()
+    
+    # Format dates for recent orders
+    for order in recent_orders:
+        if order['date']:
+            order['date'] = order['date'].strftime('%Y-%m-%d')
 
-    return render_template('user_dashboard.html', user=user, cart_count=cart_count)
+    cursor.close()
+    conn.close()
+
+    return render_template('user_dashboard.html', 
+                         user=user, 
+                         cart_count=cart_count,
+                         total=cart_total,
+                         total_orders=total_orders_count,
+                         total_orders_count=total_orders_count,  # For the new stats card
+                         total_spent=total_spent,  # For the new stats card
+                         pending_orders=pending_orders,
+                         completed_orders=completed_orders,
+                         last_order_date=last_order_date,
+                         last_order_amount=last_order_amount,
+                         recent_orders=recent_orders)
 
 @app.route('/checkout/<int:product_id>', methods=['GET', 'POST'])
 @login_required
@@ -514,16 +585,19 @@ def register():
             conn.close()
             return redirect(url_for('register'))
 
-        
+        # Handle image upload
         image_filename = None
-        if image and allowed_file(image.filename):
-            filename = secure_filename(image.filename)
+        if image and image.filename and allowed_file(image.filename):
+            # Generate unique filename
+            ext = image.filename.rsplit('.', 1)[1].lower()
+            image_filename = f"{username}_{int(time.time())}.{ext}"
             
-            upload_folder = os.path.join(current_app.root_path, 'static/uploads')
-            os.makedirs(upload_folder, exist_ok=True)
-            image.save(os.path.join(upload_folder, filename))
-            image_filename = filename
+            # Save file
+            file_path = os.path.join(app.config['UPLOAD_FOLDER_PROFILES'], image_filename)
+            image.save(file_path)
+            print(f"Image saved to: {file_path}")  # Debug print
 
+        # Insert into database
         cursor.execute("""
             INSERT INTO users (username, email, password, address, phone, profile_image)
             VALUES (%s, %s, %s, %s, %s, %s)
@@ -537,6 +611,7 @@ def register():
         return redirect(url_for('user_login'))
 
     return render_template('register.html')
+
 @app.route('/update_profile', methods=['GET', 'POST'])
 @login_required
 def update_profile():
@@ -579,20 +654,23 @@ def update_profile():
             profile_image = user['profile_image']  # Keep old image by default
             image_file = request.files.get('profile_image')
             
-            if image_file and allowed_file(image_file.filename):
-                filename = secure_filename(image_file.filename)
-                upload_folder = os.path.join(app.root_path, 'static', 'uploads')
-                os.makedirs(upload_folder, exist_ok=True)
+            if image_file and image_file.filename and allowed_file(image_file.filename):
+                # Generate unique filename
+                ext = image_file.filename.rsplit('.', 1)[1].lower()
+                image_filename = f"{username}_{int(time.time())}.{ext}"
                 
-                # Delete old image if exists
+                # Delete old image if exists and not default
                 if user['profile_image'] and user['profile_image'] != 'default-avatar.png':
-                    old_image_path = os.path.join(upload_folder, user['profile_image'])
+                    old_image_path = os.path.join(app.config['UPLOAD_FOLDER_PROFILES'], user['profile_image'])
                     if os.path.exists(old_image_path):
                         os.remove(old_image_path)
+                        print(f"Deleted old image: {old_image_path}")
                 
                 # Save new image
-                image_file.save(os.path.join(upload_folder, filename))
-                profile_image = filename
+                file_path = os.path.join(app.config['UPLOAD_FOLDER_PROFILES'], image_filename)
+                image_file.save(file_path)
+                print(f"Saved new image to: {file_path}")
+                profile_image = image_filename
             
             # Update user in database
             cursor.execute("""
@@ -615,7 +693,7 @@ def update_profile():
             confirm_password = request.form.get('confirm_password')
             
             # Verify current password matches
-            if user['password'] != current_password:  # Note: In production, use hashed passwords!
+            if user['password'] != current_password:
                 flash('Current password is incorrect!', 'error')
                 cursor.close()
                 conn.close()
@@ -633,7 +711,7 @@ def update_profile():
                 UPDATE users 
                 SET password = %s 
                 WHERE id = %s
-            """, (new_password, session['id']))  # Note: Hash password in production!
+            """, (new_password, session['id']))
             
             conn.commit()
             flash('Password updated successfully!', 'success')
